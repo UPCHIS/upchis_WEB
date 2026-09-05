@@ -3,6 +3,15 @@
    浅色编辑感 / editorial light · 大量留白 · 中英双语
    ============================================================ */
 
+/* 标题字体：得意黑（Smiley Sans Oblique，项目内自托管 OTF） */
+@font-face {
+  font-family: "Smiley Sans Oblique";
+  src: url("/fonts/SmileySans-Oblique.otf") format("opentype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Tokens ---------- */
 :root {
   /* palette: kraft paper + ink + one acid accent */
@@ -14,6 +23,7 @@
   --accent: #c8ef2e;
 
   /* type */
+  --font-display: "Smiley Sans Oblique", "Space Grotesk Variable", "Space Grotesk", "Helvetica Neue", Arial, var(--font-zh);
   --font-latin: "Space Grotesk Variable", "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
 
@@ -157,7 +167,7 @@ button {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  font-family: var(--font-latin);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(3.4rem, min(16vw, 30vh), 15rem);
   line-height: 1;
@@ -193,10 +203,10 @@ html.js .mega {
 }
 
 .hero-foot .zh {
-  font-family: var(--font-zh);
-  font-size: clamp(0.98rem, 1.6vw, 1.25rem);
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.8vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .hero-foot .en {
@@ -247,7 +257,8 @@ html.js .morph-pill {
 
 .morph-pill .brand span {
   display: inline-block;
-  font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+  font-family: var(--font-display); /* 与 .mega 同字体，保证 dock 尺寸一致 */
+  font-size: clamp(1.05rem, 1.8vw, 1.45rem);
   line-height: 1;
   letter-spacing: -0.035em; /* 与 .mega 完全一致，切换时才无痕 */
   color: var(--ink);
@@ -332,7 +343,7 @@ section.block {
 }
 
 h2.display {
-  font-family: var(--font-zh), var(--font-latin);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(2.1rem, 5.6vw, 4.3rem);
   line-height: 1.18;
@@ -385,7 +396,7 @@ h2.display .en-line {
 }
 
 .stat-num {
-  font-family: var(--font-latin);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(3.4rem, 9vw, 7.5rem);
   line-height: 0.9;
@@ -395,7 +406,7 @@ h2.display .en-line {
 }
 
 .stat-suffix {
-  font-family: var(--font-latin);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(1.8rem, 4.6vw, 3.6rem);
   line-height: 1;
@@ -405,7 +416,7 @@ h2.display .en-line {
 }
 
 .stat-unit {
-  font-family: var(--font-zh);
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(1.6rem, 4.6vw, 3.6rem);
   line-height: 1;
@@ -490,11 +501,11 @@ h2.display .en-line {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  font-family: var(--font-zh), var(--font-latin);
-  font-size: clamp(0.95rem, 1.8vw, 1.3rem);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.9vw, 1.4rem);
   font-weight: 600;
   color: var(--ink);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
 
 .ticker-item::before {
@@ -581,7 +592,7 @@ h2.display .en-line {
 }
 
 .contact-area .big-cta {
-  font-family: var(--font-zh), var(--font-latin);
+  font-family: var(--font-display);
   font-size: clamp(2.4rem, 7vw, 5.6rem);
   line-height: 1.15;
   font-weight: 700;
