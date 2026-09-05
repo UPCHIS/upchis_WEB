@@ -161,18 +161,20 @@
     function render(scrollY) {
       const p = clamp01(scrollY / range);
 
-      // 几何在 p=1（滚动一屏）时恰好完成：字标从 hero 中心飞到胶囊 logo 槽中心
-      const dx = (E.x - S.x) * p;
-      const dy = (E.y - S.y) * p;
-      const sc = 1 + (scaleMin - 1) * p;
+      // 几何在前 88% 滚动内线性完成：字标飞到胶囊 logo 槽中心
+      const t = clamp01(p / 0.88);
+      const dx = (E.x - S.x) * t;
+      const dy = (E.y - S.y) * t;
+      const sc = 1 + (scaleMin - 1) * t;
 
-      // 巨型字标即最终 logo：全程可见、无任何第二个文字元素出现，
-      // 落地后就是胶囊里的品牌字，不产生"瞬移/替换"感。
-      // introActive 时字标由 GSAP opening 控制，跳过以免互相覆盖。
-      megaEl.style.opacity = "1";
+      // dock 交接（0.88 → 0.98）：mega 已停在胶囊 logo 槽中心，
+      // 平滑交棒给胶囊内原生 logo（它是胶囊布局一部分，永不偏移出框）
+      const hand = clamp01((p - 0.88) / 0.1);
+      megaEl.style.opacity = String(1 - hand);
       if (!introActive) {
         megaEl.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
       }
+      brandTextEl.style.opacity = String(hand);
 
       const pp = clamp01((p - 0.04) / 0.5);
       const py = (1 - pp) * pillTravel;
@@ -181,8 +183,8 @@
       pillEl.style.pointerEvents = pp > 0.6 ? "auto" : "none";
       pillEl.style.transform = `translate3d(0, ${py.toFixed(2)}px, 0)`;
 
-      // 链接等字标快落定时再显现，避免导航先到、logo 空位的割裂感
-      linksEl.style.opacity = String(clamp01((p - 0.62) / 0.28));
+      // 链接等字标 dock 交接快完成时才渐显，避免与大字争夺视觉
+      linksEl.style.opacity = String(clamp01((p - 0.75) / 0.2));
       if (!introActive) footEl.style.opacity = String(1 - clamp01(p / 0.16));
     }
 

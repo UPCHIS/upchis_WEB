@@ -26,8 +26,6 @@
   --font-display: "Smiley Sans Oblique", "Space Grotesk Variable", "Space Grotesk", "Helvetica Neue", Arial, var(--font-zh);
   --font-latin: "Space Grotesk Variable", "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
-  /* 得意黑斜体光学补偿：正值把字形右推居中（.mega 与胶囊 logo 必须同值） */
-  --smiley-pad: 0.05em;
 
   /* rhythm */
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
@@ -175,9 +173,6 @@ button {
   line-height: 1;
   letter-spacing: -0.035em;
   white-space: nowrap;
-  /* 得意黑斜体光学补偿：padding-left = 2×目标位移（box-sizing:border-box，
-     字形相对盒中心右移 padding/2）。.mega 与胶囊 logo 必须同值，dock 才重合 */
-  padding-left: calc(var(--smiley-pad) * 2);
   color: var(--ink);
   cursor: default;
   user-select: none;
@@ -265,8 +260,6 @@ html.js .morph-pill {
   font-size: clamp(1.05rem, 1.8vw, 1.45rem);
   line-height: 1;
   letter-spacing: -0.035em; /* 与 .mega 完全一致，切换时才无痕 */
-  /* 与 .mega 相同的斜体光学补偿（同值），dock 交接时字标与原生 logo 完全重合 */
-  padding-left: calc(var(--smiley-pad) * 2);
   color: var(--ink);
   white-space: nowrap;
 }
