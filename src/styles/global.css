@@ -27,7 +27,7 @@
   --font-latin: "Space Grotesk Variable", "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
   /* 得意黑斜体光学补偿：正值把字形右推居中（.mega 与胶囊 logo 必须同值） */
-  --smiley-pad: 0.14em;
+  --smiley-pad: 0.05em;
 
   /* rhythm */
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
