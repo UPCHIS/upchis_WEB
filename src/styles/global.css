@@ -882,3 +882,134 @@ html[data-lang="en"] .about-side p.en {
   color: var(--ink-soft);
   font-size: 1.02rem;
 }
+
+/* ============================================================
+   KEYWORD MARQUEE — 细带毛玻璃横幅，置于 About 标题正上方
+   ------------------------------------------------------------
+   · 单行小字（词距宽、细、轻），向左极缓慢地无缝流过；
+   · zh 模式显示中文行，en 模式（data-lang="en"）换成英文行；
+   · 底为毛玻璃质感：半透明 + backdrop blur，无两侧虚化；
+   · 每个 track 含两段完全相同的 half，translateX(-50%) 无缝循环；
+   · 鼠标悬停暂停；prefers-reduced-motion 由全局规则接管为静态。
+   ============================================================ */
+.marquee {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  background: rgba(255, 251, 240, 0.5);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  border-block: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 -1px 0 rgba(90, 74, 48, 0.07),
+    0 10px 30px -22px rgba(23, 23, 26, 0.28);
+  padding-block: clamp(0.35rem, 1vh, 0.6rem);
+}
+
+.mq-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: mq-slide 400s linear infinite;
+}
+.mq-half {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* 单行模式：zh 显示中文行，en 显示英文行 */
+.mq-track--en {
+  display: none;
+}
+html[data-lang="en"] .mq-track--zh {
+  display: none;
+}
+html[data-lang="en"] .mq-track--en {
+  display: flex;
+  animation-duration: 480s;
+}
+
+@keyframes mq-slide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee:hover .mq-track {
+  animation-play-state: paused;
+}
+
+/* 单元格：词与星号都是等距单元，保证跨 half 接缝处间距一致 */
+.mq-cell {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  white-space: nowrap;
+  margin-right: clamp(1.7rem, 4.5vw, 4.6rem);
+}
+
+/* 小字细词：中英文共用一个尺码 */
+.mq-word {
+  font-size: clamp(0.62rem, 1.25vw, 0.9rem);
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(43, 36, 26, 0.74);
+}
+
+.mq-track--zh .mq-word {
+  font-family: var(--font-zh);
+  letter-spacing: 0.42em;
+}
+.mq-track--en .mq-word {
+  font-family: var(--font-latin);
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+}
+
+/* 酸性绿四角星分隔符 */
+.mq-star {
+  color: var(--accent);
+  font-size: clamp(0.5rem, 0.95vw, 0.68rem);
+  line-height: 1;
+}
+.mq-star svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+/* ---------- 横幅置于 About 顶部：收紧头顶留白，横幅下给标题让位 ---------- */
+#about {
+  padding-top: clamp(2rem, 6.5vh, 4.5rem);
+}
+#about .marquee + .container {
+  margin-top: clamp(1.8rem, 5vh, 3.2rem);
+}
+
+/* ============================================================
+   TOP READ PROGRESS — 顶部阅读进度条（绿色细线）
+   ------------------------------------------------------------
+   固定在视口最顶端（进度条在上、导航胶囊在其下方）。
+   初始隐藏；morph 把胶囊 dock 到顶后淡入，细绿线随剩余页面
+   滚动从左往右 scaleX 增长，到底部铺满整条。JS 驱动（无 JS 保持隐藏）。
+   颜色用清晰绿色（非红色）；比初版加粗到 4px 并带轻微辉光。
+   ============================================================ */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  z-index: 130;
+  background: #4cd964;
+  box-shadow: 0 1px 8px rgba(76, 217, 100, 0.45);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}

@@ -64,6 +64,27 @@ import Footer from "../components/Footer.astro";
         }
       });
 
+      // 1.5) 横幅「加载条式」入场：整条带随滚动从左往右擦出
+      //      起点 = 横幅进入视口底部；终点 = 读到 About 标题下方那行
+      //      英文（标题块底部到达视口约 45% 处），此刻恰好铺满整条。
+      //      scrub 双向跟随，往回滚会反向收起。
+      const mqEl = document.querySelector(".marquee");
+      const aboutHead = document.querySelector("#about-h");
+      if (mqEl && aboutHead) {
+        gsap.set(mqEl, { clipPath: "inset(0 100% 0 0)" });
+        gsap.to(mqEl, {
+          clipPath: "inset(0 0% 0 0)",
+          ease: "none",
+          scrollTrigger: {
+            trigger: mqEl,
+            start: "top bottom",
+            endTrigger: aboutHead,
+            end: "bottom 45%",
+            scrub: 0.3,
+          },
+        });
+      }
+
       // 2) 其余内容块（lede / 能力行 / CTA / note）各自进入视口时再入场
       gsap.utils.toArray("[data-reveal]").forEach((el) => {
         gsap.fromTo(

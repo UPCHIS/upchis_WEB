@@ -30,6 +30,9 @@
   </button>
 </div>
 
+<!-- 顶部阅读进度条：细绿线，从左往右随剩余滚动增长（morph 完成后显现） -->
+<div class="read-progress" data-read-progress aria-hidden="true"></div>
+
 <script>
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -127,6 +130,7 @@
     let scaleMin = 0.12;
     let pillTravel = 0;
     let introActive = false; // 首屏 opening 播放中：mega 由 GSAP 接管
+    const readEl = document.querySelector("[data-read-progress]");
 
     const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
@@ -186,6 +190,17 @@
       // 链接等字标 dock 交接快完成时才渐显，避免与大字争夺视觉
       linksEl.style.opacity = String(clamp01((p - 0.75) / 0.2));
       if (!introActive) footEl.style.opacity = String(1 - clamp01(p / 0.16));
+
+      // 顶部阅读进度条：morph 完成（胶囊 dock 到顶）后显现，
+      // 细绿线随「剩余页面滚动」从左往右增长到 1
+      if (readEl) {
+        const ready = clamp01((p - 0.88) / 0.12);
+        const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const rest = Math.max(1, scrollable - range);
+        const prog = clamp01((scrollY - range) / rest);
+        readEl.style.opacity = String(ready);
+        readEl.style.transform = `scaleX(${prog.toFixed(4)})`;
+      }
     }
 
     // ======= 首屏 opening：遮罩揭开 + 位移 + 压缩归位 =======
@@ -302,13 +317,19 @@
     }
 
     // 语言切换后胶囊宽度改变（中英导航文案宽度不同），
-    // 重测 E 等几何并立即重绘；等一帧 reflow 完成后再测一次，确保读到最终布局
+    // 重测 E 等几何并立即重绘；等一帧 reflow 完成后再测一次，确保读到最终布局。
+    // 顺便 refresh ScrollTrigger，让横幅入场锚点（标题几何）随语言同步更新
     morphRefresh = function () {
       const doIt = () => {
         measure();
         render(window.scrollY);
       };
-      requestAnimationFrame(() => requestAnimationFrame(doIt));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          doIt();
+          if (typeof ScrollTrigger?.refresh === "function") ScrollTrigger.refresh();
+        })
+      );
     };
   }
 </script>

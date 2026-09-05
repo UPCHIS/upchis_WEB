@@ -1,0 +1,85 @@
+---
+// 细带毛玻璃横幅 · 单行小字 · 缓慢无缝循环（纯 CSS）
+// · zh 模式：只显示一行中文小字（宽字距），向左缓慢流过
+// · en 模式（html[data-lang="en"]）：只显示一行英文小字
+// · 每个 track 由两段完全相同的 half 组成（每段双份词表），
+//   translateX(-50%) 无缝循环，超宽屏也不露白。
+// 装饰性内容，整块 aria-hidden。
+const pairs = [
+  { zh: "创造", en: "Create" },
+  { zh: "科技", en: "Technology" },
+  { zh: "影像", en: "Film & Motion" },
+  { zh: "未来", en: "Future" },
+  { zh: "想象", en: "Imagination" },
+  { zh: "探索", en: "Explore" },
+  { zh: "内容", en: "Content" },
+  { zh: "交互", en: "Interaction" },
+  { zh: "设计", en: "Design" },
+  { zh: "开发", en: "Engineering" },
+  { zh: "灵感", en: "Inspiration" },
+  { zh: "热爱", en: "Passion" },
+];
+
+// 中文行与英文行各成一条词表：词语与四角星交替
+const zhList = pairs.flatMap((p) => [
+  { star: false, text: p.zh },
+  { star: true },
+]);
+const enList = pairs.flatMap((p) => [
+  { star: false, text: p.en },
+  { star: true },
+]);
+
+// 一段 half = 双份词表（保证任何屏幕宽度都不露白）
+const zhHalf = [...zhList, ...zhList];
+const enHalf = [...enList, ...enList];
+
+const HALVES = [0, 1]; // 两段完全相同的 half → -50% 无缝循环
+
+const SPARK =
+  "M6 .2 C6.3 3.3 8.7 5.7 11.8 6 C8.7 6.3 6.3 8.7 6 11.8 C5.7 8.7 3.3 6.3 .2 6 C3.3 5.7 5.7 3.3 6 .2 Z";
+---
+
+<div class="marquee" role="presentation" aria-hidden="true">
+  <!-- 中文行（zh 模式显示） -->
+  <div class="mq-track mq-track--zh">
+    {
+      HALVES.map((h) => (
+        <div class="mq-half">
+          {zhHalf.map((c, i) =>
+            c.star ? (
+              <span class="mq-cell mq-star">
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d={SPARK} fill="currentColor" />
+                </svg>
+              </span>
+            ) : (
+              <span class="mq-cell mq-word">{c.text}</span>
+            )
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- 英文行（en 模式显示） -->
+  <div class="mq-track mq-track--en">
+    {
+      HALVES.map((h) => (
+        <div class="mq-half">
+          {enHalf.map((c, i) =>
+            c.star ? (
+              <span class="mq-cell mq-star">
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d={SPARK} fill="currentColor" />
+                </svg>
+              </span>
+            ) : (
+              <span class="mq-cell mq-word">{c.text}</span>
+            )
+          )}
+        </div>
+      ))
+    }
+  </div>
+</div>

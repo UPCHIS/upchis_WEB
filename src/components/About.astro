@@ -1,4 +1,5 @@
 ---
+import Marquee from "./Marquee.astro";
 // 关于工作室 · 双语（含能力词条）
 // zh 模式（默认）：中文为主，英文以小字/斜杠词条点缀
 // en 模式（data-lang="en"）：隐藏全部 .zh，英文独占
@@ -10,6 +11,8 @@ const caps = [
 ---
 
 <section class="block" id="about" aria-labelledby="about-h">
+  <Marquee />
+
   <div class="container">
     <div class="section-head">
       <p class="eyebrow" data-reveal>
