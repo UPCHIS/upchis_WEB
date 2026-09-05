@@ -34,7 +34,8 @@ src/
 │  ├─ Contact.astro         # 联系区块（邮箱为占位常量）
 │  └─ Footer.astro          # 页脚
 └─ styles/global.css        # 全部设计 token 与样式（唯一的样式文件）
-public/translate-you.svg    # 语言切换按钮图标（SVG 翻译图标）
+public/translate-you.svg    # 语言切换按钮图标（SVG 翻译图标；原始源文件已并入此处）
+docs/reference/             # 设计参考截图（仅内部查阅，不入构建）
 ```
 
 ## 双语文案系统（中/EN）
