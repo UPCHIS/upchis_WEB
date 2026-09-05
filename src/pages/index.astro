@@ -103,23 +103,35 @@ import Footer from "../components/Footer.astro";
       }
       document.querySelectorAll("[data-count-to]").forEach(countUp);
 
-      // 3) GitHub 组织公开 star 总数（公开 API，无需后端）
+      // 3) GitHub 组织全部仓库 star 总数（公开 API，无需后端）
+      //    data-star-adjust 为手动微调值：最终显示 = API 总数 + 调整值
       const starEl = document.querySelector("[data-github-stars]");
       if (starEl) {
         const ORG = "UPCHIS"; // TODO: 组织名，可换
-        fetch(`https://api.github.com/orgs/${ORG}/repos?per_page=100`)
-          .then((r) => (r.ok ? r.json() : Promise.reject()))
-          .then((repos) => {
-            const total = Array.isArray(repos)
-              ? repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0)
-              : 0;
-            starEl.dataset.countTo = String(total);
-            countUp(starEl);
-          })
-          .catch(() => {
-            starEl.dataset.countTo = "0";
-            starEl.textContent = "0";
-          });
+        const adjust = parseInt(starEl.dataset.starAdjust || "0", 10) || 0;
+
+        async function fetchOrgStars() {
+          let total = 0;
+          // 分页取该组织全部仓库（每页 100），type=source 排除 fork
+          for (let page = 1; page <= 3; page++) {
+            const res = await fetch(
+              `https://api.github.com/orgs/${ORG}/repos?per_page=100&page=${page}&type=source`
+            );
+            if (!res.ok) break;
+            const repos = await res.json();
+            if (!Array.isArray(repos) || repos.length === 0) break;
+            total += repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0);
+            if (repos.length < 100) break; // 没有更多页
+          }
+          const shown = Math.max(0, total + adjust);
+          starEl.dataset.countTo = String(shown);
+          countUp(starEl);
+        }
+
+        fetchOrgStars().catch(() => {
+          starEl.dataset.countTo = String(Math.max(0, adjust));
+          starEl.textContent = String(Math.max(0, adjust));
+        });
       }
 
       // 视差层：滚动时轻微位移，克制、不喧宾夺主
