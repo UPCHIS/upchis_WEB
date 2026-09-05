@@ -173,6 +173,8 @@ button {
   line-height: 1;
   letter-spacing: -0.035em;
   white-space: nowrap;
+  /* 得意黑斜体字形视觉偏左，用左侧内边距做光学居中（数值可调） */
+  padding-left: 0.06em;
   color: var(--ink);
   cursor: default;
   user-select: none;
@@ -203,10 +205,10 @@ html.js .mega {
 }
 
 .hero-foot .zh {
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 1.8vw, 1.4rem);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-family: var(--font-zh);
+  font-size: clamp(0.98rem, 1.6vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
 }
 
 .hero-foot .en {
@@ -261,6 +263,8 @@ html.js .morph-pill {
   font-size: clamp(1.05rem, 1.8vw, 1.45rem);
   line-height: 1;
   letter-spacing: -0.035em; /* 与 .mega 完全一致，切换时才无痕 */
+  /* 与 .mega 相同的斜体光学补偿，dock 时字标与占位完全重合 */
+  padding-left: 0.06em;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -343,7 +347,7 @@ section.block {
 }
 
 h2.display {
-  font-family: var(--font-display);
+  font-family: var(--font-zh), var(--font-latin);
   font-weight: 700;
   font-size: clamp(2.1rem, 5.6vw, 4.3rem);
   line-height: 1.18;
@@ -396,7 +400,7 @@ h2.display .en-line {
 }
 
 .stat-num {
-  font-family: var(--font-display);
+  font-family: var(--font-latin);
   font-weight: 700;
   font-size: clamp(3.4rem, 9vw, 7.5rem);
   line-height: 0.9;
@@ -406,7 +410,7 @@ h2.display .en-line {
 }
 
 .stat-suffix {
-  font-family: var(--font-display);
+  font-family: var(--font-latin);
   font-weight: 700;
   font-size: clamp(1.8rem, 4.6vw, 3.6rem);
   line-height: 1;
@@ -416,7 +420,7 @@ h2.display .en-line {
 }
 
 .stat-unit {
-  font-family: var(--font-display);
+  font-family: var(--font-zh);
   font-weight: 700;
   font-size: clamp(1.6rem, 4.6vw, 3.6rem);
   line-height: 1;
@@ -501,11 +505,11 @@ h2.display .en-line {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  font-family: var(--font-display);
-  font-size: clamp(1rem, 1.9vw, 1.4rem);
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: clamp(0.95rem, 1.8vw, 1.3rem);
   font-weight: 600;
   color: var(--ink);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
 .ticker-item::before {
@@ -592,7 +596,7 @@ h2.display .en-line {
 }
 
 .contact-area .big-cta {
-  font-family: var(--font-display);
+  font-family: var(--font-zh), var(--font-latin);
   font-size: clamp(2.4rem, 7vw, 5.6rem);
   line-height: 1.15;
   font-weight: 700;
