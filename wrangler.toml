@@ -1,0 +1,6 @@
+# Cloudflare Workers Builds / Pages 静态站部署配置
+# Astro 为纯静态输出（无 Worker 脚本），仅发布 dist/ 静态资源
+name = "upchis-web"
+compatibility_date = "2025-06-01"
+
+assets = { directory = "./dist", not_found_handling = "404-page" }
