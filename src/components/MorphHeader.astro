@@ -161,17 +161,20 @@
     function render(scrollY) {
       const p = clamp01(scrollY / range);
 
-      // 几何在 p=1（滚动一屏）时恰好完成：字标从 hero 中心飞到胶囊 logo 位
-      const dx = (E.x - S.x) * p;
-      const dy = (E.y - S.y) * p;
-      const sc = 1 + (scaleMin - 1) * p;
+      // 几何在前 90% 滚动内线性完成：字标飞到胶囊 logo 槽中心
+      const t = clamp01(p / 0.9);
+      const dx = (E.x - S.x) * t;
+      const dy = (E.y - S.y) * t;
+      const sc = 1 + (scaleMin - 1) * t;
 
-      // 巨型字标即最终 logo，全程可见、无任何文字替换。
-      // introActive 时字标由 GSAP opening 控制，跳过以免互相覆盖。
+      // dock 收尾（0.90 → 0.98）：mega 已就位，无缝交棒给胶囊原生 logo，
+      // 避免 transform 缩放字体导致的越界/形变
+      const hand = clamp01((p - 0.9) / 0.08);
+      megaEl.style.opacity = String(1 - hand);
       if (!introActive) {
-        megaEl.style.opacity = "1";
         megaEl.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
       }
+      brandTextEl.style.opacity = String(hand);
 
       const pp = clamp01((p - 0.04) / 0.5);
       const py = (1 - pp) * pillTravel;
