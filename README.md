@@ -1,83 +1,108 @@
-# UPCHIS · 新时代内容工作室官网
+# UPCHIS · 工作室官网（技术文档）
 
-UPCHIS 是面向"新时代内容"的独立工作室网站：动效、影像、视觉与平面、网站与交互、AI 技术开发。
-本仓库是它的完整前端源码，基于 Astro 构建，静态输出，可直接部署到任意静态托管平台。
+私有仓库 · 仅作开发/维护用途。面向本项目协作者，内容偏实现细节而非对外介绍。
 
-## 亮点
+## 项目形态
 
-- **英雄区滚动 morph**：首屏巨型 UPCHIS 字标在滚动时线性上移、收缩，最终停驻进一枚悬浮的椭圆玻璃胶囊，成为导航 logo。全程单一文字元素、逐帧直读 `scrollY` 驱动，滚动多少字标走多少，无平滑库滞后。
-- **首屏 opening**：加载后标题以遮罩揭开 + 位移 + 压缩归位的方式进场（GSAP），牛皮纸噪点背景随滚动轻微视差移动。
-- **模块级动效**：进入每个区块时，眉题与大标题强势入场（clip-path 揭开 + 大位移），内容子项依次 stagger；均尊重 `prefers-reduced-motion`。
-- **中 / EN 双语切换**：顶部导航内的单个按钮（指定翻译 SVG 图标）切换全站语言，选择写入 `localStorage`。
-  - 中文模式：中文为主、英文作标签点缀；
-  - 英文模式：纯英文排版（英文标题与正文转正）。
-- **关于区块**：slogan「我们想为新时代创造！」+ 团队背景文案 + `10+ 年经验 / 5 人核心团队`统计（滚动计数）+ 能力词条。
-- **牛皮纸视觉系统**：暖沙色纸面 + 内联 SVG 噪点层，单一酸绿强调色，无外部图片资源。
+- **静态站**：Astro 7，`output: "static"`，构建产物在 `dist/`。
+- **无 UI 框架 / 无 Tailwind**：全部样式为原生 CSS，集中于 `src/styles/global.css` 的设计 token 与组件类。
+- **动效**：GSAP 3 + ScrollTrigger；首屏 hero 的"字标进胶囊"为手写逐帧线性驱动（不经过 GSAP 平滑），保证滚动跟手。
 
-## 技术栈
-
-- [Astro](https://astro.build/) v7 · 静态输出
-- [GSAP](https://gsap.com/) + ScrollTrigger（首屏开场与滚动动效）
-- 原生 CSS 设计系统（设计 token 集中于 `src/styles/global.css`），无 UI 框架
-- 字体：Space Grotesk Variable（自托管，`@fontsource`），中文走系统字体栈
-
-## 本地运行
+## 运行
 
 ```bash
-npm install          # 首次安装依赖
-npm run dev          # 开发服务器 → http://localhost:4321
-npm run build        # 构建静态产物 → dist/
-npm run preview      # 本地预览构建结果
+npm install          # 沙箱/受限环境加 --ignore-scripts 亦可（无 postinstall）
+npm run dev          # http://localhost:4321
+npm run build        # → dist/
+npm run preview
 ```
 
-> 若你的网络环境禁止 npm 生命周期脚本，可加 `--ignore-scripts` 安装（本项目无需 postinstall）。
-
-## 目录结构
+## 目录与职责
 
 ```
-upchis_WEB/
-├─ astro.config.mjs
-├─ package.json
-├─ public/                      # 静态资源（favicon、语言图标 SVG）
-│  ├─ favicon.svg
-│  └─ translate-you.svg         # 语言切换按钮使用的图标（翻译 SVG）
-├─ src/
-│  ├─ layouts/Base.astro        # HTML 骨架、meta、字体与全局样式入口
-│  ├─ pages/index.astro         # 首页组装 + 滚动动效脚本
-│  ├─ components/
-│  │  ├─ MorphHeader.astro      # 首屏 hero + 胶囊导航 + 字标 morph + 语言切换
-│  │  ├─ About.astro            # 关于区块（slogan / 文案 / 统计 / 能力词条）
-│  │  ├─ Contact.astro          # 联系区块
-│  │  └─ Footer.astro           # 页脚
-│  └─ styles/global.css         # 设计 token 与全部样式
-└─ translate-you-svgrepo-com.svg  # 语言图标源文件（随仓库保留）
+src/
+├─ layouts/Base.astro        # <html> 骨架：meta、favicon、字体、全局 CSS 引入；
+│                            #   注入 html.js 标记（渐进增强开关）；插入 .kraft-grain 噪点层
+├─ pages/index.astro        # 首页组装 + 页级 GSAP 脚本：
+│                            #   ① section 标题组遮罩入场 ② [data-reveal] 各自进场
+│                            #   ③ 统计数字计数 ④ [data-parallax] 视差
+├─ components/
+│  ├─ MorphHeader.astro     # ① 语言切换（按钮 + localStorage + meta 同步）
+│  │                        # ② 首屏 opening（GSAP，仅动效允许时）
+│  │                        # ③ hero→胶囊 morph（scrollY 线性直读）
+│  ├─ About.astro           # 关于区块：slogan/文案/统计/能力词条
+│  ├─ Contact.astro         # 联系区块（邮箱为占位常量）
+│  └─ Footer.astro          # 页脚
+└─ styles/global.css        # 全部设计 token 与样式（唯一的样式文件）
+public/translate-you.svg    # 语言切换按钮图标（SVG 翻译图标）
 ```
 
-## 部署
+## 双语文案系统（中/EN）
 
-Astro 静态站可以部署到任意平台。构建产物在 `dist/`。
+切换按钮在胶囊导航内（`.lang-switch`，仅 SVG 图标）。
 
-- **GitHub Pages**：构建后把 `dist/` 作为站点目录推送（Astro 需在 `astro.config.mjs` 设置 `site` 并处理相对路径）。
-- **Vercel / Netlify / Cloudflare Pages**：直接接入仓库，构建命令 `npm run build`，输出目录 `dist`。
+**模式状态存在 `<html>` 上：**
 
-## 自定义
+| 模式 | `html` 状态 | 显示内容 |
+| --- | --- | --- |
+| 中文（默认） | 无 `data-lang` | `.zh` 为主文案，`.en` 作小字/标签并置 |
+| 英文 | `lang="en" data-lang="en"` | `.zh` 全部隐藏，`.en` 转正为主排版 |
 
-| 想改什么 | 去哪改 |
+**内容标注约定（写文案时遵守）：**
+
+- `.zh`：中文正文/主文案。英文模式被隐藏。
+- `.en`：英文点缀或标签（导航、eyebrow、词条、slogan 行），中文模式以小字出现，英文模式转正。
+- `.t-zh` / `.t-en`：区块大标题二选一（`h2.display` 内，同容器不同语言版本）。
+- `data-en-only`：仅在英文模式展示的整段英文正文；中文模式隐藏，避免与中文段重复堆叠。
+- 切换逻辑：`src/components/MorphHeader.astro` 顶部 `applyLang()`，记忆键 `upchis-lang`。
+- 语言切换后需重测 morph 落点（中英文导航宽度不同），已通过 `morphRefresh()` 双 rAF 兜底处理。
+
+## 首屏 morph（hero 大字 → 胶囊 logo）
+
+位于 `MorphHeader.astro`，**不依赖 GSAP 滚动插值**：
+
+- `measure()` 计算：巨型字初始中心 `S`、胶囊品牌字中心 `E`（读 `getBoundingClientRect`）、缩放比 `scaleMin = brandFontSize / megaFontSize`。
+- `anchorMega()` 把 h1 锚定为 `fixed`，中心落在 `S`，消除 CSS `translate(-50%,-50%)` 影响。
+- `render(scrollY)`：`p = clamp(scrollY / range)`（range ≈ hero 高度），`dx/dy/scale` 全部是 `p` 的线性函数；滚动多少、字标走多少。
+- 字标本身即最终 logo，无第二个文字元素替换；胶囊内占位品牌字在 JS morph 模式下 `opacity:0`（保留宽度参与布局测量）。
+- opening 期间 `introActive=true` 会令 `render()` 跳过 mega，避免 GSAP 与手写驱动互相覆盖；完成后交还。
+- 刷新于页面中部时跳过 opening，直接进入 morph 状态。
+
+**可调参数**（`MorphHeader.astro`）：
+
+| 参数 | 作用 |
 | --- | --- |
-| 合作邮箱 | `src/components/Contact.astro` 中的 `email` 常量（当前为占位 `hello@upchis.com`） |
-| 统计数字（年数 / 团队人数） | `src/components/About.astro` 中 `data-count-to`（当前 `10` / `5`）与对应文案 |
-| 能力词条 | `src/components/About.astro` 顶部 `caps` 数组 |
-| 全站色彩 | `src/styles/global.css` `:root` tokens（`--paper` 牛皮纸色、`--accent` 强调色等） |
-| Slogan 与各区块文案 | 各区块组件的 `.zh` / `.en` 文本节点（双语同处维护） |
-| 首屏 opening 节奏 | `src/components/MorphHeader.astro` 中 `buildIntro` 的 GSAP 时间线 |
-| 语言切换图标 | `public/translate-you.svg`（要求保留为该翻译图标，可自行替换内容） |
+| `range`（`measure()` 内） | 完整 morph 所需滚动距离；调小则字标更快到位 |
+| `(p - 0.04) / 0.5` | 胶囊开始下滑时机/速度 |
+| `(p - 0.62) / 0.28` | 导航链接渐显窗口 |
+| `buildIntro()` 中各 `duration/ease` | 首屏开场节奏 |
 
-## 无障碍与降级
+## 滚动动效（`index.astro`）
 
-- 无 JS / `prefers-reduced-motion`：动画跳过，内容直接可见；
-- 语言切换尊重系统减少动态设置；
-- 键盘可聚焦、语义化标题与导航。
+- 每个 `section.block`：眉题 → 标题组（`clipPath` 揭开 + `yPercent` 大幅入场）→ 其余 `[data-reveal]` 元素各自以自身为 trigger 进场（因 About 内嵌多组内容，子项不绑定父节 timeline，避免"未滚到先播完"）。
+- `[data-count-to="N"]`：滚动到视口后从 0 计数至 N（`stats-row` 中的 10+ / 5 人）。
+- `[data-parallax]`：轻视差（当前未用于实际图片，属预留钩子）。
+- 全部分支受 `prefers-reduced-motion` 保护；无 JS 时内容保持可见（隐藏态由 JS 动态写入，非 CSS 固定）。
 
-## License
+## 视觉系统（global.css）
 
-[MIT](./LICENSE)
+- 设计 token 集中在 `:root`：`--paper`（牛皮纸底）、`--ink`、`--ink-soft`、`--ink-faint`、`--line`、`--accent`（强调色）、字体栈、间距节奏。
+- 牛皮纸质感 = body 多层渐变底色 + `.kraft-grain`（内联 SVG turbulence 噪点，`opacity:0.05`，滚动时随 `scrollY * -0.12` 位移）。噪点层 `z-index:0`；`#main/.site-foot` 等 `z-index:1`，胶囊 `100`，mega `120`。
+- 图标禁止手写 SVG（沿用既有 PNG/库图标或项目内 SVG 资源）；本项目图标仅 `public/translate-you.svg` 与 favicon。
+
+## 修改清单（高频）
+
+| 想改 | 位置 |
+| --- | --- |
+| 合作邮箱 | `Contact.astro` 顶部 `const email`（占位） |
+| 统计数字 / 词条 / slogan | `About.astro`：`data-count-to`、`caps` 数组、`.t-zh/.t-en` |
+| 全站配色 | `global.css` `:root` |
+| 区块文案 | 各组件 `.zh/.en` 文本（双语同处，注意 `data-en-only` 结构） |
+| 语言图标 | `public/translate-you.svg` |
+| 页脚年份 | `Footer.astro` 自动取当前年份 |
+
+## 已知约定/坑
+
+- `h2.display .en-line` 是中文标题下的英文小注，英文模式（`data-lang=en`）会被隐藏（避免与 `.t-en` 重复）。
+- 调整 `About` 内文案层次时，保持"词条/数据"与"段落文案"结构分离，避免又退回"与能力列表内容重复"的旧问题。
+- 页面无真实作品/图片资源，`[data-parallax]` 暂未使用；若加入大图注意补 `loading="lazy"` 与 alt。
