@@ -1,109 +1,198 @@
-# UPCHIS · 工作室官网（技术文档）
+# UPCHIS · 工作室官网（架构与技术文档）
 
-私有仓库 · 仅作开发/维护用途。面向本项目协作者，内容偏实现细节而非对外介绍。
+私有仓库 · 面向本项目协作者 / 维护者。本文档说明**为什么要这么建**、**模块怎么分工**、**每种机制怎么工作**，以及**如何修改与发布**。
 
-## 项目形态
+---
 
-- **静态站**：Astro 7，`output: "static"`，构建产物在 `dist/`。
-- **无 UI 框架 / 无 Tailwind**：全部样式为原生 CSS，集中于 `src/styles/global.css` 的设计 token 与组件类。
-- **动效**：GSAP 3 + ScrollTrigger；首屏 hero 的"字标进胶囊"为手写逐帧线性驱动（不经过 GSAP 平滑），保证滚动跟手。
+## 1. 项目定位与形态
 
-## 运行
+UPCHIS 官网 = 一个**单页静态站**，定位是"新时代内容工作室"的品牌页：
+为影像、网站与交互、AI 技术开发三个方向的工作室做介绍展示（中英双语，支持语言切换）。
 
-```bash
-npm install          # 沙箱/受限环境加 --ignore-scripts 亦可（无 postinstall）
-npm run dev          # http://localhost:4321
-npm run build        # → dist/
-npm run preview
-```
+**核心形态决策：**
 
-## 目录与职责
+- **Astro（`output: "static"`）**：无后端、无数据库、无动态路由。产出纯静态 HTML + CSS + JS，可放任何静态托管（Cloudflare Pages / Netlify / GitHub Pages / Vercel）。
+- **零 UI 框架、零 CSS 框架**：样式全部手写原生 CSS，集中在唯一文件 `src/styles/global.css`。理由：页面自由度极高（牛皮纸质感、胶囊、遮罩入场），框架带来的收益很低。
+- **GSAP + ScrollTrigger**：负责"锦上添花"的滚动动效（区块入场、标题遮罩、统计计数、视差钩子）。
+- **hero 字标 → 胶囊导航的 morph 是手写线性驱动**，刻意不走 GSAP 插值，保证"滚多少、字标走多少"的跟手感。
 
-```
-src/
-├─ layouts/Base.astro        # <html> 骨架：meta、favicon、字体、全局 CSS 引入；
-│                            #   注入 html.js 标记（渐进增强开关）；插入 .kraft-grain 噪点层
-├─ pages/index.astro        # 首页组装 + 页级 GSAP 脚本：
-│                            #   ① section 标题组遮罩入场 ② [data-reveal] 各自进场
-│                            #   ③ 统计数字计数 ④ [data-parallax] 视差
-├─ components/
-│  ├─ MorphHeader.astro     # ① 语言切换（按钮 + localStorage + meta 同步）
-│  │                        # ② 首屏 opening（GSAP，仅动效允许时）
-│  │                        # ③ hero→胶囊 morph（scrollY 线性直读）
-│  ├─ About.astro           # 关于区块：slogan/文案/统计/能力词条
-│  ├─ Contact.astro         # 联系区块（邮箱为占位常量）
-│  └─ Footer.astro          # 页脚
-└─ styles/global.css        # 全部设计 token 与样式（唯一的样式文件）
-public/translate-you.svg    # 语言切换按钮图标（SVG 翻译图标；原始源文件已并入此处）
-docs/reference/             # 设计参考截图（仅内部查阅，不入构建）
-```
+**一句话构建思路：**
 
-## 双语文案系统（中/EN）
+> 一个"品牌单页"：首屏靠大字 + 开场动画抓注意力；滚动时大字"飞进"顶部悬浮导航成为 logo；往下按「关于 → 数据 → 能力词条 → 联系」递进展示；全程 CSS 变量驱动主题、`.zh/.en` 约定驱动双语文案；最后是牛皮纸 + 斜体字 + 高对比强调色的视觉识别。
 
-切换按钮在胶囊导航内（`.lang-switch`，仅 SVG 图标）。
+---
 
-**模式状态存在 `<html>` 上：**
+## 2. 技术栈与版本
 
-| 模式 | `html` 状态 | 显示内容 |
+| 项 | 值 | 说明 |
 | --- | --- | --- |
-| 中文（默认） | 无 `data-lang` | `.zh` 为主文案，`.en` 作小字/标签并置 |
-| 英文 | `lang="en" data-lang="en"` | `.zh` 全部隐藏，`.en` 转正为主排版 |
+| 框架 | Astro 7.x | `output: "static"` |
+| 动效 | gsap 3.15 | + ScrollTrigger 插件 |
+| 字体 | Space Grotesk（正文拉丁）、得意黑 Smiley Sans Oblique（标题，自托管 OTF）、系统中文栈 | 全部自托管/本机，无外部字体请求 |
+| 样式 | 原生 CSS（无 Tailwind） | 设计 token 集中在 `:root` |
+| 构建输出 | `dist/` | 纯静态 |
 
-**内容标注约定（写文案时遵守）：**
+### Node / npm 注意
 
-- `.zh`：中文正文/主文案。英文模式被隐藏。
-- `.en`：英文点缀或标签（导航、eyebrow、词条、slogan 行），中文模式以小字出现，英文模式转正。
-- `.t-zh` / `.t-en`：区块大标题二选一（`h2.display` 内，同容器不同语言版本）。
-- `data-en-only`：仅在英文模式展示的整段英文正文；中文模式隐藏，避免与中文段重复堆叠。
-- 切换逻辑：`src/components/MorphHeader.astro` 顶部 `applyLang()`，记忆键 `upchis-lang`。
-- 语言切换后需重测 morph 落点（中英文导航宽度不同），已通过 `morphRefresh()` 双 rAF 兜底处理。
+- 开发机器走 npmmirror 镜像时可能把传递依赖锁到旧版（本项目出现过 `@emnapi/runtime` 锁成 1.11.1 而依赖要求 `^1.11.3`）。
+- 若在 Cloudflare 等平台 `npm ci` 报 `Missing ... from lock file`，**用官方 registry 重新生成 lockfile** 再提交：
+  ```bash
+  npm install --registry=https://registry.npmjs.org
+  ```
 
-## 首屏 morph（hero 大字 → 胶囊 logo）
+---
 
-位于 `MorphHeader.astro`，**不依赖 GSAP 滚动插值**：
+## 3. 目录结构与职责
 
-- `measure()` 计算：巨型字初始中心 `S`、胶囊品牌字中心 `E`（读 `getBoundingClientRect`）、缩放比 `scaleMin = brandFontSize / megaFontSize`。
-- `anchorMega()` 把 h1 锚定为 `fixed`，中心落在 `S`，消除 CSS `translate(-50%,-50%)` 影响。
-- `render(scrollY)`：`p = clamp(scrollY / range)`（range ≈ hero 高度），`dx/dy/scale` 全部是 `p` 的线性函数；滚动多少、字标走多少。
-- 字标本身即最终 logo，无第二个文字元素替换；胶囊内占位品牌字在 JS morph 模式下 `opacity:0`（保留宽度参与布局测量）。
-- opening 期间 `introActive=true` 会令 `render()` 跳过 mega，避免 GSAP 与手写驱动互相覆盖；完成后交还。
-- 刷新于页面中部时跳过 opening，直接进入 morph 状态。
+```
+upchis_WEB/
+├─ astro.config.mjs             # Astro 配置（静态输出）
+├─ wrangler.toml                # Cloudflare Workers/Pages 部署配置（assets = dist）
+├─ package.json                 # 脚本与依赖
+├─ public/
+│  ├─ favicon.svg
+│  ├─ translate-you.svg         # 语言切换按钮图标
+│  └─ fonts/SmileySans-Oblique.otf   # 标题字体（得意黑）
+├─ docs/reference/              # 设计参考截图（仅内部查阅）
+└─ src/
+   ├─ layouts/Base.astro        # HTML 骨架、meta、字体、全局样式、.kraft-grain 噪点层、html.js 标记
+   ├─ pages/index.astro         # 页面组装 + 页级 GSAP（进场/计数/视差）
+   ├─ components/
+   │  ├─ MorphHeader.astro      # 首屏 hero + 胶囊导航 + 语言切换 + opening + morph（最复杂组件）
+   │  ├─ About.astro            # 关于区：slogan、文案、数据统计、能力词条
+   │  ├─ Contact.astro          # 联系区（邮箱为常量）
+   │  └─ Footer.astro           # 页脚
+   └─ styles/global.css         # 全部设计 token 与样式（唯一样式文件）
+```
 
-**可调参数**（`MorphHeader.astro`）：
+---
 
-| 参数 | 作用 |
+## 4. 页面区块构成（从上到下）
+
+| 区块 | 内容 | 归属文件 |
+| --- | --- | --- |
+| Hero 首屏 | 巨型 UPCHIS 大字（得意黑）+ slogan「为新时代创造」+ 开场动画 | MorphHeader |
+| 悬浮胶囊导航 | logo（大字 morph 而来）+ 导航链接 + 语言切换按钮 | MorphHeader |
+| 关于 | slogan 大标题、介绍文案（双语）、GitHub Star 统计、核心团队 3 人、能力词条（影像 / 网站与交互 / AI 与开发） | About |
+| 联系 | 眉题 + CTA + 邮箱按钮 + 说明 | Contact |
+| 页脚 | 品牌字、年份、导航 | Footer |
+
+数据来源说明：GitHub Star 统计为前端直连 GitHub 公开 API 求和（该组织全部公开仓库 star），支持手动偏移 `data-star-adjust`；无后端。
+
+---
+
+## 5. 视觉系统（global.css）
+
+设计 token 集中在 `:root`：
+
+| token | 作用 |
 | --- | --- |
-| `range`（`measure()` 内） | 完整 morph 所需滚动距离；调小则字标更快到位 |
-| `(p - 0.04) / 0.5` | 胶囊开始下滑时机/速度 |
-| `(p - 0.62) / 0.28` | 导航链接渐显窗口 |
-| `buildIntro()` 中各 `duration/ease` | 首屏开场节奏 |
+| `--paper` | 牛皮纸底（暖沙色） |
+| `--ink` / `--ink-soft` / `--ink-faint` | 主文字 / 次级文字 / 弱文字 |
+| `--line` | 分隔线 |
+| `--accent` | 强调色（酸绿） |
+| `--font-display` | 标题字体（得意黑 → Space Grotesk → 中文兜底） |
+| `--font-latin` / `--font-zh` | 正文西文 / 中文栈 |
 
-## 滚动动效（`index.astro`）
+**牛皮纸质感 = 两层：**
 
-- 每个 `section.block`：眉题 → 标题组（`clipPath` 揭开 + `yPercent` 大幅入场）→ 其余 `[data-reveal]` 元素各自以自身为 trigger 进场（因 About 内嵌多组内容，子项不绑定父节 timeline，避免"未滚到先播完"）。
-- `[data-count-to="N"]`：滚动到视口后从 0 计数至 N（`stats-row` 中的 10+ / 5 人）。
-- `[data-parallax]`：轻视差（当前未用于实际图片，属预留钩子）。
-- 全部分支受 `prefers-reduced-motion` 保护；无 JS 时内容保持可见（隐藏态由 JS 动态写入，非 CSS 固定）。
+1. `body` 多层渐变底色（暖沙、带明暗）；
+2. `.kraft-grain` 固定噪点层（内联 SVG turbulence，`opacity:0.05`），滚动时 JS 给轻微位移（视差），制造纸张移动感。
 
-## 视觉系统（global.css）
+**层叠约定（z-index）：** grain `0` → `#main/.site-foot` `1` → 胶囊 `100` → mega 大字 `120` → 返回顶部按钮 `90`。
 
-- 设计 token 集中在 `:root`：`--paper`（牛皮纸底）、`--ink`、`--ink-soft`、`--ink-faint`、`--line`、`--accent`（强调色）、字体栈、间距节奏。
-- 牛皮纸质感 = body 多层渐变底色 + `.kraft-grain`（内联 SVG turbulence 噪点，`opacity:0.05`，滚动时随 `scrollY * -0.12` 位移）。噪点层 `z-index:0`；`#main/.site-foot` 等 `z-index:1`，胶囊 `100`，mega `120`。
-- 图标禁止手写 SVG（沿用既有 PNG/库图标或项目内 SVG 资源）；本项目图标仅 `public/translate-you.svg` 与 favicon。
+---
 
-## 修改清单（高频）
+## 6. 首屏 Opening 与字标 Morph（MorphHeader.astro）
+
+这是页面核心交互，分两阶段：
+
+### 6.1 Opening（加载后播放一次）
+
+- GSAP 时间线：大字以 `clip-path` 自下而上揭开 + 轻微 scale/位移归位；slogan 稍后揭开入场。
+- 受 `prefers-reduced-motion` 保护；刷新时已在页面中部 → 跳过 opening。
+- `introActive=true` 期间 morph 的 `render()` 跳过 mega，避免两套驱动互相覆盖。
+
+### 6.2 Morph（滚动 → 字标飞入胶囊）
+
+实现要点（手写、非 GSAP 平滑）：
+
+- `measure()`：记录大字初始中心 `S` 与胶囊品牌字中心 `E`（`getBoundingClientRect`），算出 `scaleMin = 胶囊字号 / 大字字号`。
+- `anchorMega()`：把 h1 转成 `position: fixed` 并锚在 `S`，消除 CSS 居中 translate 的干扰。
+- `render(scrollY)`：`p = scrollY / range`（range ≈ 一屏），位移与缩放均为 `p` 的**线性函数**，滚动多少字标走多少。
+- 字标就是最终 logo；dock 期间胶囊内占位品牌字 `opacity: 0`（保留布局宽度参与测量），避免两个 UPCHIS 叠影。
+- 中文/英文切换后胶囊宽度变化 → `morphRefresh()` 双 rAF 后重测 `E`，保证落点跟随。
+
+**可调参数**见文件内注释；常用：`range`、胶囊滑入窗口、链接渐显窗口、opening 各段 duration/ease。
+
+---
+
+## 7. 双语文案系统（中 / EN）
+
+- 切换按钮位于胶囊导航 `.lang-switch`（仅 SVG 图标），点击切换语言并写入 `localStorage`（键 `upchis-lang`）。
+- 状态存在 `<html>`：
+  - 中文模式：无 `data-lang`；`.zh` 为主文案，`.en` 作标签/小字点缀。
+  - 英文模式：`lang="en" data-lang="en"`；所有 `.zh` 隐藏，`.en` 转正。
+- 标注约定：`.zh`（中文）、`.en`（英文点缀/标签）、`.t-zh/.t-en`（区块标题二选一）、`data-en-only`（仅英文模式展示的整段正文）。
+- 切换也会同步 `<title>` 与 meta description。
+
+---
+
+## 8. 滚动动效（pages/index.astro）
+
+1. 每个 `section.block`：眉题 → 标题组（clip 揭开 + 大位移）→ 其余 `[data-reveal]` 各自以自身为 trigger 进场（不绑定父节，避免"未滚到先播完"）。
+2. `[data-count-to="N"]`：滚动到视口从 0 数到 N（核心团队 3 人）。
+3. GitHub Star：前端拉组织全部仓库 star 求和（分页 + `type=source` 排除 fork），支持 `data-star-adjust` 手动偏移；失败显示偏移值兜底。
+4. `[data-parallax]`：预留视差钩子（当前未用大图）。
+
+全部受 `prefers-reduced-motion` 保护；无 JS 时内容保持可见（隐藏态由 JS 动态写入，而非 CSS 固定隐藏）。
+
+---
+
+## 9. 语言切换背后的注意点
+
+- 切换会改 `<html>` 属性与胶囊宽度 → 必须重测 morph 落点（见 6.2 `morphRefresh`）。
+- 文案必须同时维护 `.zh` 与 `.en` 版本，避免切英文模式出现空缺或重复。
+- 能力清单/数据展示与段落文案分离，防止"关于"与"能力列表"重复内容的旧问题复现。
+
+---
+
+## 10. 修改清单（高频）
 
 | 想改 | 位置 |
 | --- | --- |
-| 合作邮箱 | `Contact.astro` 顶部 `const email`（占位） |
-| 统计数字 / 词条 / slogan | `About.astro`：`data-count-to`、`caps` 数组、`.t-zh/.t-en` |
+| 合作邮箱 | `Contact.astro` 顶部 `const email` |
+| 团队人数 | `About.astro` 中 `data-count-to`（现为 3） |
+| GitHub Star 偏移 | `About.astro` 中 `data-star-adjust`（现为 22） |
+| 能力词条 | `About.astro` 顶部 `caps` 数组 |
+| slogan / 区块文案 | 各组件 `.zh/.en` 文本 |
 | 全站配色 | `global.css` `:root` |
-| 区块文案 | 各组件 `.zh/.en` 文本（双语同处，注意 `data-en-only` 结构） |
 | 语言图标 | `public/translate-you.svg` |
-| 页脚年份 | `Footer.astro` 自动取当前年份 |
+| 字体文件 | `public/fonts/SmileySans-Oblique.otf`（换字体时同步更新 `@font-face` 与 `--font-display`） |
+| 页脚年份 | `Footer.astro`（自动取当前年份） |
 
-## 已知约定/坑
+---
 
-- `h2.display .en-line` 是中文标题下的英文小注，英文模式（`data-lang=en`）会被隐藏（避免与 `.t-en` 重复）。
-- 调整 `About` 内文案层次时，保持"词条/数据"与"段落文案"结构分离，避免又退回"与能力列表内容重复"的旧问题。
-- 页面无真实作品/图片资源，`[data-parallax]` 暂未使用；若加入大图注意补 `loading="lazy"` 与 alt。
+## 11. 构建与发布
+
+```bash
+npm install              # 依赖（受限环境可加 --ignore-scripts）
+npm run dev              # 本地开发 http://localhost:4321
+npm run build            # 产出 dist/
+npm run preview          # 本地预览构建产物
+```
+
+部署（任选其一）：
+
+- **Cloudflare Pages**：仓库连接后 Build command = `npm run build`，输出目录 = `dist`。仓库含 `wrangler.toml`（声明 assets=dist），对 Pages 无害。
+- **Vercel / Netlify**：识别 Astro，自动用 `npm run build`，输出 `dist`。
+- 注意：若 Cloudflare `npm ci` 报 `Missing ... from lock file`，按第 2 节用官方 registry 重生成 lockfile。
+
+---
+
+## 12. 已知约定 / 坑
+
+- `h2.display .en-line` 是中文标题下的英文小注，英文模式隐藏（避免与 `.t-en` 重复）。
+- 得意黑（Smiley Sans Oblique）是**单字重斜体字体**：只建议用于标题/展示；斜体字形存在视觉重心偏差，属于字体现有特征，若明显不适可考虑替换为其他标题字体或按需调整。
+- 页面暂无真实作品大图，`[data-parallax]` 暂未启用；未来加入图片时注意补 `loading="lazy"` 与 alt。
+- 本项目为纯前端，所有"会变的数据"（人数、Star 偏移等）要么写死、要么存于 `data-*` 属性或代码常量；若未来需要后台可改 → 再引入 Serverless/数据库，届时在本文档补充部署说明。
