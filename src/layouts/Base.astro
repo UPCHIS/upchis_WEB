@@ -1,0 +1,39 @@
+---
+import "@fontsource-variable/space-grotesk";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "UPCHIS · 新时代内容工作室",
+  description = "UPCHIS · 为新时代做内容的工作室：动效、影像、视觉与平面、网站与交互、AI 技术开发。",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // 在首帧前标记 JS 可用，用于渐进增强（无 JS 时内容照常可见）
+      document.documentElement.classList.add("js");
+    </script>
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4f3ef" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="kraft-grain" aria-hidden="true"></div>
+    <slot />
+  </body>
+</html>

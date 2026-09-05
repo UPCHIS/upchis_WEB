@@ -1,0 +1,87 @@
+---
+// 关于工作室 · 双语（含能力词条）
+// zh 模式（默认）：中文为主，英文以小字/斜杠词条点缀
+// en 模式（data-lang="en"）：隐藏全部 .zh，英文独占
+const caps = [
+  { zh: "动效", en: "Motion" },
+  { zh: "影像", en: "Film & Video" },
+  { zh: "视觉与平面", en: "Visual & Graphic" },
+  { zh: "网站与交互", en: "Web & Interaction" },
+  { zh: "AI 与开发", en: "AI & Tech" },
+];
+---
+
+<section class="block" id="about" aria-labelledby="about-h">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>
+        <span class="zh">关于</span>
+        <span class="en">About</span>
+      </p>
+      <h2 class="display" id="about-h" data-reveal>
+        <span class="zh t-zh">我们想为新时代创造！</span>
+        <span class="en t-en">We want to create for the new era!</span>
+        <span class="en-line">A studio, not a slogan</span>
+      </h2>
+    </div>
+
+    <div class="about-grid" data-reveal>
+      <p class="lede">
+        <span class="zh">
+          我们想为新时代创造，也想和认真做事的人，
+          一起把这句话变成看得见的作品。
+        </span>
+        <span class="en" data-en-only>
+          We want to create for the new era, and we want to make that sentence real
+          with people who take their work seriously.
+        </span>
+      </p>
+      <div class="about-side">
+        <p class="zh">
+          UPCHIS 是一支年轻的独立工作室。我们相信好内容来自清晰的判断和诚实的执行，
+          所以我们总先问清楚「为什么要做」，再动手去做。
+        </p>
+        <p class="en" data-en-only>
+          UPCHIS is a young independent studio. Great work starts with a clear reason
+          and honest craft, so we always ask why before we make.
+        </p>
+      </div>
+    </div>
+
+    <!-- 两个统计并排：经验年数 10+ · 核心团队 5人 -->
+    <div class="stats-row" data-reveal>
+      <div class="stat">
+        <span class="stat-figure">
+          <span class="stat-num" data-count-to="10">0</span>
+          <span class="stat-suffix" aria-hidden="true">+</span>
+        </span>
+        <span class="stat-caption">
+          <span class="zh">年 · 经验</span>
+          <span class="en">Years of experience</span>
+        </span>
+      </div>
+
+      <div class="stat">
+        <span class="stat-figure">
+          <span class="stat-num" data-count-to="5">0</span>
+          <span class="stat-unit" aria-hidden="true">人</span>
+        </span>
+        <span class="stat-caption">
+          <span class="zh">核心团队</span>
+          <span class="en">Core team</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="ticker" id="services" data-reveal>
+      {
+        caps.map((c) => (
+          <span class="ticker-item">
+            <span class="zh">{c.zh}</span>
+            <span class="en">{c.en}</span>
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>

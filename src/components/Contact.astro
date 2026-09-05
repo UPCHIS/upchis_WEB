@@ -1,0 +1,41 @@
+---
+// 联系 · contact CTA
+// TODO: 把 hello@upchis.com 换成真实合作邮箱
+const email = "hello@upchis.com";
+---
+
+<section class="block" id="contact" aria-label="联系 / Contact">
+  <div class="container">
+    <div class="contact-area">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal>
+          <span class="zh">联系</span>
+          <span class="en">Contact</span>
+        </p>
+      </div>
+
+      <p class="big-cta" data-reveal>
+        <span class="zh">把你的想法发给我们</span>
+        <span class="en" data-en-only>Send us your idea</span>
+      </p>
+
+      <div data-reveal>
+        <a class="btn-mail" href={`mailto:${email}?subject=${encodeURIComponent("项目合作 / Project inquiry")}`}>
+          {email}
+          <span class="arr" aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="contact-note" data-reveal>
+        <p class="zh">
+          无论是完整的项目 Brief，还是只有一句话的初步想法，都欢迎来信。
+          我们会在收到后尽快回复，也欢迎先约一次轻松的线上沟通。
+        </p>
+        <p class="en" data-en-only>
+          Whether it is a full brief or a rough idea, we reply fast, and a relaxed first call is
+          always welcome.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

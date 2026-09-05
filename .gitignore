@@ -1,0 +1,13 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# local npm cache (kept inside workspace because sandbox blocks the global cache dir)
+.npm-cache/
+
+# logs
+npm-debug.log*
+*.log

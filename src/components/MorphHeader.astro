@@ -1,0 +1,311 @@
+---
+// 顶部 morph 层：巨型字标 + 椭圆胶囊导航 + 中/英语言切换
+// 语言策略：
+//   zh 模式（默认，中英结合）：中文为主，英文作为点缀标注同时可见
+//   en 模式（纯英文）：所有 .zh 内容隐藏，仅显示英文
+// 切换按钮放在胶囊内；选择写入 localStorage。
+// 无 JS / prefers-reduced-motion 时：字标留在 hero 里自然滚动，胶囊常驻顶部。
+---
+
+<section class="hero" id="top" aria-label="UPCHIS 首屏">
+  <h1 class="mega">UPCHIS</h1>
+  <p class="hero-foot">
+    <span class="zh">为新时代创造</span>
+    <span class="en">Creating for the new era</span>
+  </p>
+</section>
+
+<div class="morph-pill" data-morph-pill>
+  <a class="brand" href="#top" aria-label="UPCHIS，回到顶部">
+    <span data-brand-text aria-hidden="true">UPCHIS</span>
+  </a>
+  <nav class="pill-links" aria-label="页面内导航">
+    <a href="#about"><span class="zh">关于</span><span class="en">About</span></a>
+    <a href="#services"><span class="zh">服务</span><span class="en">Services</span></a>
+    <a href="#contact"><span class="zh">联系</span><span class="en">Contact</span></a>
+  </nav>
+
+  <button type="button" class="lang-switch" data-lang-toggle aria-label="Switch to English">
+    <img src="/translate-you.svg" alt="" width="17" height="17" class="lang-ico" />
+  </button>
+</div>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  // ============ 语言切换（任何时候都可用，含 reduced-motion） ============
+  const rootEl = document.documentElement;
+  const STORAGE_KEY = "upchis-lang";
+
+  const META = {
+    zh: {
+      title: "UPCHIS · 为新时代创造",
+      desc: "UPCHIS · 为新时代创造的工作室：动效、影像、视觉与平面、网站与交互、AI 技术开发。",
+    },
+    en: {
+      title: "UPCHIS · Creating for the new era",
+      desc: "UPCHIS · A studio creating for the new era: motion, film, visual & graphic design, web & interaction, AI engineering.",
+    },
+  };
+
+  // 供语言切换后触发 morph 几何重测（中/英导航宽度不同，落点需重算）
+  let morphRefresh = null;
+
+  function applyLang(lang, { animate = false } = {}) {
+    const isEn = lang === "en";
+    rootEl.lang = isEn ? "en" : "zh-CN";
+    if (isEn) rootEl.setAttribute("data-lang", "en");
+    else rootEl.removeAttribute("data-lang");
+
+    const titleEl = document.querySelector("title");
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (titleEl) titleEl.textContent = META[lang].title;
+    if (metaDesc) metaDesc.setAttribute("content", META[lang].desc);
+
+    const toggle = document.querySelector("[data-lang-toggle]");
+    if (toggle) toggle.setAttribute("aria-label", isEn ? "切换到中文" : "Switch to English");
+
+    // 点击后的轻动效：图标呼吸缩放一次（0.8s），无文字标签所以不做文字缩放
+    if (animate && toggle && toggle.dataset.busy !== "1") {
+      toggle.dataset.busy = "1";
+      toggle.animate(
+        [
+          { transform: "scale(1)", offset: 0, easing: "cubic-bezier(0.7, 0, 0.9, 0.25)" },
+          { transform: "scale(0.6)", offset: 0.4 },
+          { transform: "scale(1.12)", offset: 0.8, easing: "cubic-bezier(0.18, 0.9, 0.25, 1.2)" },
+          { transform: "scale(1)", offset: 1 },
+        ],
+        { duration: 800, easing: "linear" }
+      ).finished.finally(() => {
+        delete toggle.dataset.busy;
+      });
+    }
+
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch (e) {
+      /* ignore */
+    }
+
+    // 中文模式下导航宽度更大，dock 落点必须重测，字标已落地时也即时跟随
+    if (typeof morphRefresh === "function") morphRefresh();
+  }
+
+  document.querySelector("[data-lang-toggle]")?.addEventListener("click", () => {
+    const next = rootEl.dataset.lang === "en" ? "zh" : "en";
+    applyLang(next, { animate: true });
+  });
+
+  // 启动时读取记忆的语言（不做动画，直接同步）
+  let saved = null;
+  try {
+    saved = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {
+    /* ignore */
+  }
+  if (saved === "en") applyLang("en");
+
+  // ============ 字标 morph（纯线性直读 scrollY，无平滑库） ============
+  const heroEl = document.querySelector(".hero");
+  const megaEl = document.querySelector(".mega");
+  const pillEl = document.querySelector("[data-morph-pill]");
+  const brandTextEl = pillEl?.querySelector("[data-brand-text]");
+  const linksEl = pillEl?.querySelector(".pill-links");
+  const footEl = document.querySelector(".hero-foot");
+
+  if (
+    heroEl &&
+    megaEl &&
+    pillEl &&
+    brandTextEl &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    let S = { x: 0, y: 0 }; // 巨型字初始中心（起飞点）
+    let E = { x: 0, y: 0 }; // 胶囊品牌字中心（落点）
+    let range = 1;
+    let scaleMin = 0.12;
+    let pillTravel = 0;
+    let introActive = false; // 首屏 opening 播放中：mega 由 GSAP 接管
+
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+    function measure() {
+      const heroH = heroEl.offsetHeight;
+      S = { x: window.innerWidth / 2, y: heroH * 0.5 };
+
+      const prev = pillEl.style.transform;
+      pillEl.style.transform = "none";
+      const br = brandTextEl.getBoundingClientRect();
+      E = { x: br.left + br.width / 2, y: br.top + br.height / 2 };
+      pillEl.style.transform = prev;
+
+      const megaFs = parseFloat(window.getComputedStyle(megaEl).fontSize);
+      const brandFs = parseFloat(window.getComputedStyle(brandTextEl).fontSize);
+      scaleMin = brandFs / megaFs;
+
+      pillTravel = pillEl.offsetHeight + 60;
+      range = Math.max(heroH, 280);
+    }
+
+    function anchorMega() {
+      const w = megaEl.offsetWidth;
+      const h = megaEl.offsetHeight;
+      megaEl.style.position = "fixed";
+      megaEl.style.left = `${S.x - w / 2}px`;
+      megaEl.style.top = `${S.y - h / 2}px`;
+      megaEl.style.transform = "none";
+      megaEl.style.transformOrigin = "center center";
+    }
+
+    function render(scrollY) {
+      const p = clamp01(scrollY / range);
+
+      // 几何在 p=1（滚动一屏）时恰好完成：字标从 hero 中心飞到胶囊 logo 位
+      const dx = (E.x - S.x) * p;
+      const dy = (E.y - S.y) * p;
+      const sc = 1 + (scaleMin - 1) * p;
+
+      // 巨型字标即最终 logo，全程可见、无任何文字替换。
+      // introActive 时字标由 GSAP opening 控制，跳过以免互相覆盖。
+      if (!introActive) {
+        megaEl.style.opacity = "1";
+        megaEl.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+      }
+
+      const pp = clamp01((p - 0.04) / 0.5);
+      const py = (1 - pp) * pillTravel;
+      pillEl.style.opacity = String(pp);
+      pillEl.style.visibility = pp <= 0 ? "hidden" : "visible";
+      pillEl.style.pointerEvents = pp > 0.6 ? "auto" : "none";
+      pillEl.style.transform = `translate3d(0, ${py.toFixed(2)}px, 0)`;
+
+      // 链接等字标快落定时再显现，避免导航先到、logo 空位的割裂感
+      linksEl.style.opacity = String(clamp01((p - 0.62) / 0.28));
+      if (!introActive) footEl.style.opacity = String(1 - clamp01(p / 0.16));
+    }
+
+    // ======= 首屏 opening：遮罩揭开 + 位移 + 压缩归位 =======
+    // mega 由 GSAP 接管，morph 渲染挂起直到完成。
+    // timeline 先以 paused 创建并立即隐藏，等字体就绪后播放，避免首帧闪出。
+    let introTl = null;
+
+    function buildIntro() {
+      introActive = true;
+
+      gsap.set(megaEl, {
+        clipPath: "inset(0 0 100% 0)",
+        xPercent: 0,
+        yPercent: 0,
+        scale: 1.02,
+        opacity: 1,
+        transformOrigin: "50% 50%",
+      });
+      gsap.set(footEl, { clipPath: "inset(100% 0 0 0)", yPercent: 30, opacity: 0 });
+
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: "power4.out" },
+        onComplete() {
+          gsap.set(megaEl, { clearProps: "clipPath" });
+          introActive = false;
+          render(window.scrollY);
+        },
+      });
+
+      // 大字：遮罩自下而上揭开，同时带轻微压缩与位移归位
+      tl.to(megaEl, { clipPath: "inset(0 0 0% 0)", duration: 1.05, ease: "power4.inOut" }, 0)
+        .to(megaEl, { scale: 1, yPercent: 0, duration: 1.2, ease: "expo.out" }, 0.05);
+
+      // slogan：稍后从上方揭开滑入
+      tl.to(footEl, { clipPath: "inset(0% 0 0 0)", yPercent: 0, opacity: 1, duration: 0.7 }, 0.55);
+      introTl = tl;
+      return tl;
+    }
+
+    function playIntro() {
+      if (introTl) introTl.play();
+      else {
+        // 极少数无 fonts 情况的同步兜底
+        introActive = false;
+        gsap.set(megaEl, { clearProps: "clipPath" });
+        render(window.scrollY);
+      }
+    }
+
+    measure();
+    anchorMega();
+    // 巨型字标飞到胶囊后就是品牌字本身：隐藏胶囊内的占位字避免叠影
+    // （宽度保留，几何测量与 no-JS 布局不受影响）
+    brandTextEl.style.opacity = "0";
+    buildIntro(); // 同步隐藏首屏大字，等字体就绪后揭开
+
+    // 牛皮纸噪点层随滚动轻微移动（视差；reduce-motion 时不跑此分支）
+    const grain = document.querySelector(".kraft-grain");
+
+    let raf = 0;
+    const onScroll = () => {
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          const y = window.scrollY;
+          render(y);
+          if (grain) grain.style.transform = `translate3d(0, ${(-y * 0.12).toFixed(1)}px, 0)`;
+        });
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        measure();
+        anchorMega();
+        render(window.scrollY);
+      }, 120);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
+    // 等字体就绪后测好几何并播放 opening；没有 fonts API 时直接播
+    function start() {
+      measure();
+      anchorMega();
+      render(window.scrollY);
+      // 刷新/回滚到页面中部时跳过开场，直接进入 morph 状态
+      if (window.scrollY > 6) {
+        if (introTl) introTl.kill();
+        introActive = false;
+        gsap.set(megaEl, { clearProps: "clipPath" });
+        render(window.scrollY);
+        return;
+      }
+      playIntro();
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      let started = false;
+      const run = () => {
+        if (!started) {
+          started = true;
+          start();
+        }
+      };
+      document.fonts.ready.then(run);
+      // 兜底：字体迟迟不就绪也在 1.2s 内开播
+      window.setTimeout(run, 1200);
+    } else {
+      start();
+    }
+
+    // 语言切换后胶囊宽度改变（中英导航文案宽度不同），
+    // 重测 E 等几何并立即重绘；等一帧 reflow 完成后再测一次，确保读到最终布局
+    morphRefresh = function () {
+      const doIt = () => {
+        measure();
+        render(window.scrollY);
+      };
+      requestAnimationFrame(() => requestAnimationFrame(doIt));
+    };
+  }
+</script>

@@ -1,0 +1,874 @@
+/* ============================================================
+   UPCHIS · global design system
+   浅色编辑感 / editorial light · 大量留白 · 中英双语
+   ============================================================ */
+
+/* ---------- Tokens ---------- */
+:root {
+  /* palette: kraft paper + ink + one acid accent */
+  --paper: #e5d5ab;
+  --ink: #2b241a;
+  --ink-soft: #6b6251;
+  --ink-faint: #9b907b;
+  --line: rgba(90, 74, 48, 0.22);
+  --accent: #c8ef2e;
+
+  /* type */
+  --font-latin: "Space Grotesk Variable", "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+
+  /* rhythm */
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --section-gap: clamp(5.5rem, 14vh, 11rem);
+
+  /* easing */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* 牛皮纸质感：暖沙底 + 细颗粒噪点层。
+   噪点用内联 SVG turbulence，避免外挂图片。 */
+body {
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 244, 214, 0.5), transparent 60%),
+    linear-gradient(180deg, #ead9ad, #e2cfa0 55%, #dcc690);
+  color: var(--ink);
+  font-family: var(--font-latin), var(--font-zh);
+  font-weight: 400;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  min-height: 100svh;
+}
+
+/* 纸纤维噪点层：随滚动轻微上移，形成纸张移动的视差感 */
+.kraft-grain {
+  position: fixed;
+  inset: -40vh 0 0;
+  height: calc(100svh + 40vh);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  will-change: transform;
+}
+
+/* 主要内容垫在噪点层之上 */
+#main,
+.site-foot {
+  position: relative;
+  z-index: 1;
+}
+.morph-pill {
+  z-index: 100; /* 胶囊在上层，保持玻璃质感不背噪点 */
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ---------- Layout helpers ---------- */
+.container {
+  width: min(100% - var(--gutter) * 2, 1200px);
+  margin-inline: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   MORPH HERO — giant UPCHIS flies up into the floating oval nav
+   ============================================================ */
+
+/* Scroll runway: one viewport of paper. The letters are a
+   grid child that starts centered; JS (when motion allowed) lifts them
+   to position:fixed and flies them into the pill. No-JS / reduced
+   motion keeps them here, scrolling away with the hero naturally. */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 480px;
+}
+
+.mega {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: clamp(3.4rem, min(16vw, 30vh), 15rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: var(--ink);
+  cursor: default;
+  user-select: none;
+  z-index: 120; /* above page content AND above the pill, so the flying
+                   letters land on top of the glass before handing over */
+  will-change: transform, opacity;
+  text-align: center;
+}
+
+/* In morph mode the letters must never eat clicks (they become the
+   nav logo slot; the real click target is the pill brand). */
+html.js .mega {
+  pointer-events: none;
+}
+
+.hero-foot {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.6rem, 6vh, 3.4rem);
+  transform: translateX(-50%);
+  text-align: center;
+  display: grid;
+  gap: 0.35rem;
+  color: var(--ink-soft);
+  z-index: 2;
+  width: max-content;
+  max-width: 92vw;
+}
+
+.hero-foot .zh {
+  font-family: var(--font-zh);
+  font-size: clamp(0.98rem, 1.6vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.hero-foot .en {
+  font-size: clamp(0.7rem, 1.05vw, 0.86rem);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- Floating oval pill ---------- */
+.morph-pill {
+  position: fixed;
+  top: clamp(0.6rem, 2.2vh, 1.2rem);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.4rem, 1.4vw, 1rem);
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  height: 3.4rem;
+  padding: 0.35rem clamp(0.5rem, 1.2vw, 1rem);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(16px) saturate(1.7);
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  box-shadow: 0 16px 44px -20px rgba(23, 23, 26, 0.3);
+  z-index: 100;
+  will-change: transform, opacity;
+}
+
+/* JS hides the pill until the morph timeline brings it down.
+   No-JS and reduced-motion users see the pill immediately. */
+html.js .morph-pill {
+  opacity: 0;
+}
+
+.morph-pill .brand {
+  font-family: var(--font-latin);
+  font-weight: 700;
+  padding: 0.2rem clamp(0.4rem, 0.8vw, 0.8rem);
+  border-radius: 999px;
+  transition: color 0.25s var(--ease);
+}
+
+.morph-pill .brand span {
+  display: inline-block;
+  font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+  line-height: 1;
+  letter-spacing: -0.035em; /* 与 .mega 完全一致，切换时才无痕 */
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.morph-pill .brand:hover {
+  color: var(--ink-soft);
+}
+
+.morph-pill .pill-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.1rem, 1.2vw, 1rem);
+}
+
+.morph-pill .pill-links a {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: 0.95rem;
+  font-weight: 500;
+  padding: 0.4rem clamp(0.5rem, 0.9vw, 0.85rem);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  transition: color 0.25s var(--ease), background 0.25s var(--ease);
+  white-space: nowrap;
+}
+
+.morph-pill .pill-links a .en {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-left: 0.3rem;
+}
+
+.morph-pill .pill-links a:hover {
+  color: var(--ink);
+  background: rgba(23, 23, 26, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js .morph-pill {
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   SECTIONS · editorial light
+   ============================================================ */
+
+section.block {
+  padding-block: var(--section-gap);
+  scroll-margin-top: 6rem;
+  position: relative;
+}
+
+.section-head {
+  margin-bottom: clamp(2.5rem, 7vh, 5rem);
+  display: grid;
+  gap: 1.1rem;
+}
+
+.section-head .eyebrow,
+.cap-head .eyebrow {
+  font-family: var(--font-latin);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.section-head .eyebrow::before,
+.cap-head .eyebrow::before {
+  content: "";
+  width: 2.2rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+h2.display {
+  font-family: var(--font-zh), var(--font-latin);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 5.6vw, 4.3rem);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  max-width: 18ch;
+}
+
+h2.display .en-line {
+  display: block;
+  font-family: var(--font-latin);
+  font-size: 0.28em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-top: 0.9em;
+}
+
+/* ============================================================
+   ABOUT
+   ============================================================ */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(2rem, 6vw, 6rem);
+}
+
+/* 统计行：经验年数 10+ 与核心团队 5人 并排 */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  justify-content: start;
+  gap: clamp(2rem, 7vw, 7rem);
+  margin-top: clamp(3rem, 9vh, 6rem);
+  border-top: 1px solid var(--line);
+  padding-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.stat-figure {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.stat-num {
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 9vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  background: linear-gradient(transparent 58%, var(--accent) 58%);
+  color: var(--ink);
+}
+
+.stat-suffix {
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: clamp(1.8rem, 4.6vw, 3.6rem);
+  line-height: 1;
+  color: var(--accent);
+  transform: translateY(-0.12em);
+  margin-left: 0.05em;
+}
+
+.stat-unit {
+  font-family: var(--font-zh);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4.6vw, 3.6rem);
+  line-height: 1;
+  color: var(--accent);
+  transform: translateY(-0.1em);
+  margin-left: 0.12em;
+}
+
+.stat-caption {
+  display: grid;
+  gap: 0.2rem;
+  margin-left: clamp(0.6rem, 2vw, 1.4rem);
+}
+
+.stat-caption .zh {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.stat-caption .en {
+  font-family: var(--font-latin);
+  font-size: clamp(0.72rem, 1vw, 0.85rem);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+@media (max-width: 620px) {
+  .stats-row {
+    gap: 1.5rem 2rem;
+  }
+}
+
+.about-grid .lede {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+  line-height: 1.75;
+  font-weight: 500;
+  max-width: 32ch;
+}
+
+.about-grid .lede strong {
+  font-weight: 700;
+  background: linear-gradient(transparent 62%, var(--accent) 62%);
+}
+
+.about-side {
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  padding-top: 0.6rem;
+}
+
+.about-side p {
+  color: var(--ink-soft);
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: 1.02rem;
+}
+
+.about-side p.en {
+  font-size: 0.92rem;
+  color: var(--ink-faint);
+}
+
+.about-rule {
+  margin-top: clamp(3rem, 8vh, 5.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.ticker {
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.6rem;
+  align-items: center;
+}
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: clamp(0.95rem, 1.8vw, 1.3rem);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.ticker-item::before {
+  content: "/";
+  font-family: var(--font-latin);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ============================================================
+   SERVICES — capability list (no cards, hairline rows)
+   ============================================================ */
+.svc-list {
+  border-top: 1px solid var(--line);
+}
+
+/* 能力清单小标题（并入 About 区块使用） */
+.cap-head {
+  margin-top: clamp(3rem, 8vh, 5rem);
+  margin-bottom: 0.5rem;
+  display: flex;
+}
+
+#about .svc-list {
+  border-top: 0;
+}
+
+#about .svc-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.svc-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: clamp(1.6rem, 4.5vh, 2.6rem) 0.25rem;
+  border-bottom: 1px solid var(--line);
+  transition: padding-left 0.45s var(--ease);
+}
+
+.svc-item:hover {
+  padding-left: 1.2rem;
+}
+
+.svc-item .svc-zh {
+  font-family: var(--font-zh);
+  font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* zh 模式：服务名英文以小号旁注跟在中文后（中英结合） */
+.svc-item .svc-zh .en {
+  font-family: var(--font-latin);
+  font-size: clamp(1rem, 1.9vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  margin-left: 0.5em;
+}
+
+.svc-item .svc-meta {
+  grid-column: 2;
+  grid-row: 1;
+  text-align: right;
+  max-width: 36ch;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.svc-item .svc-desc {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   CONTACT — editorial light, big type CTA
+   ============================================================ */
+.contact-area {
+  display: grid;
+  gap: clamp(2.5rem, 7vh, 4.5rem);
+}
+
+.contact-area .big-cta {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: clamp(2.4rem, 7vw, 5.6rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  max-width: 16ch;
+}
+
+.btn-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: var(--ink);
+  color: #f6f5f1;
+  font-family: var(--font-latin);
+  font-weight: 600;
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  letter-spacing: -0.01em;
+  padding: 1rem 1.8rem;
+  border-radius: 999px;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.btn-mail:hover {
+  background: var(--accent);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.btn-mail .arr {
+  transition: transform 0.3s var(--ease);
+}
+
+.btn-mail:hover .arr {
+  transform: translate(3px, -3px);
+}
+
+.contact-note {
+  color: var(--ink-soft);
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: 1rem;
+  max-width: 46ch;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer.site-foot {
+  border-top: 1px solid var(--line);
+  padding-block: clamp(2rem, 6vh, 3.5rem);
+  margin-top: clamp(3rem, 8vh, 6rem);
+}
+
+.foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-family: var(--font-zh), var(--font-latin);
+}
+
+.foot-inner .word {
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+  letter-spacing: 0.04em;
+}
+
+.foot-inner a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.foot-top {
+  position: fixed;
+  right: clamp(0.9rem, 2vw, 1.6rem);
+  bottom: clamp(0.9rem, 2vw, 1.6rem);
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  color: var(--ink);
+  font-size: 1rem;
+  z-index: 90;
+  box-shadow: 0 10px 26px -14px rgba(23, 23, 26, 0.3);
+  transition: transform 0.3s var(--ease), background 0.3s var(--ease);
+}
+
+.foot-top:hover {
+  background: var(--accent);
+  transform: translateY(-3px);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+  .svc-item {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 0.7rem 1rem;
+  }
+  .svc-item .svc-meta {
+    grid-column: 1;
+    grid-row: auto;
+    text-align: left;
+  }
+}
+
+@media (max-width: 620px) {
+  .morph-pill .pill-links a .en {
+    display: none;
+  }
+  .morph-pill .pill-links a {
+    padding-inline: 0.45rem;
+  }
+  .morph-pill {
+    height: 3rem;
+  }
+}
+
+/* 英文模式在手机端也要显示链接英文（此时没有中文） */
+@media (max-width: 620px) {
+  html[data-lang="en"] .morph-pill .pill-links a .en {
+    display: inline;
+  }
+}
+
+/* ============================================================
+   LANGUAGE MODE · 中/EN 切换
+   ------------------------------------------------------------
+   两种模式：
+   · zh 模式（默认，无 data-lang）：中文为主；单词语义的英文
+     以标签/小字点缀并置（导航、eyebrow、ticker、服务名、hero 标语）
+   · en 模式（html[data-lang="en"]）：隐藏全部 .zh 主中文，
+     让纯英文版式接管整页
+   约定：点缀性英文用 <span class="en">，主中文用 <span class="zh">；
+         仅英文模式才展示的内容（en 主标题、en 长正文）加 [data-en-only]。
+   ============================================================ */
+
+/* -- 区块大标题的中/英主句二选一；
+   zh 模式显示中文主句 t-zh，en 模式换成英文主句 t-en。
+   英文解析字幕 en-line 在两种模式下都作为小字保留。 -- */
+.t-zh {
+  display: inline;
+}
+.t-en {
+  display: none;
+}
+html[data-lang="en"] .t-en {
+  display: inline;
+}
+html[data-lang="en"] .t-zh {
+  display: none;
+}
+
+/* -- 语言切换控件：只有图标，无文字、无高亮底，普通文字式按键 -- */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  color: var(--ink);
+  margin-left: clamp(0.1rem, 0.6vw, 0.5rem);
+  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.lang-switch .lang-ico {
+  display: block;
+}
+
+.lang-switch:hover {
+  background: rgba(90, 74, 48, 0.12);
+}
+
+.lang-switch:active {
+  transform: scale(0.94);
+}
+
+/* 仅保留：当前语言仅由实际文案体现，不额外上色 */
+html[data-lang="en"] .lang-switch {
+  color: var(--ink);
+}
+
+/* -- 仅 en 模式展示的整段/主标题（zh 模式隐藏避免与中文重复） -- */
+[data-en-only] {
+  display: none !important;
+}
+
+html[data-lang="en"] [data-en-only] {
+  display: block !important;
+}
+
+/* -- en 模式：中文全部退场 -- */
+html[data-lang="en"] .zh {
+  display: none !important;
+}
+
+/* en 模式下英文主句已是标题，隐藏同样英文解析字幕避免重复 */
+html[data-lang="en"] .en-line {
+  display: none;
+}
+
+/* -- 中英并置的元素，在 en 模式下无中文可参照时转正占位 -- */
+/* hero 标语：en 模式下 .en 行成为唯一标语，放大转正 */
+html[data-lang="en"] .hero-foot .en {
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  letter-spacing: 0.16em;
+  text-transform: none;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+/* en 模式：导航链接的英文标签（zh 模式为小字旁注）转正为正常标题字 */
+html[data-lang="en"] .morph-pill .pill-links a .en {
+  font-size: 0.98rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-soft);
+  margin-left: 0;
+}
+
+/* 页脚导航链接同规则：隐藏 zh 后英文标签作为导航文本 */
+html[data-lang="en"] footer .site-foot nav a .en {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-left: 0;
+}
+
+/* 导航链接/eyebrow/ticker/foot 里的 .en 点缀词在 en 模式本就该成主标签：
+   由于 .zh 已隐藏，它们会自然成为唯一文本，无需额外覆盖字号。
+   唯一例外：窄屏时 .en 被隐藏的规则要解除 */
+@media (max-width: 620px) {
+  html[data-lang="en"] .morph-pill .pill-links a .en {
+    display: inline;
+  }
+}
+
+/* 服务项 svc-name：en 模式下 Motion / Film & Video 需独占横排大字 */
+html[data-lang="en"] .svc-item .svc-zh .en {
+  font-family: var(--font-latin);
+  font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-left: 0;
+}
+
+/* en 模式：区块 eyebrow 英文词（Are/What we do）正常标签字 */
+html[data-lang="en"] .section-head .eyebrow .en {
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+  margin-left: 0;
+}
+
+/* 大 CTA 文案：en 模式时英文行转正为大字 */
+html[data-lang="en"] .big-cta .en {
+  font-family: var(--font-latin);
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* 标签并置时的间距 */
+.ticker-item .zh + .en,
+.morph-pill .pill-links a .zh + .en,
+footer .site-foot nav a .zh + .en {
+  margin-left: 0.4rem;
+}
+
+/* en 模式下 about 等英文正文正常排版颜色 */
+html[data-lang="en"] .about-side p.en {
+  color: var(--ink-soft);
+  font-size: 1.02rem;
+}

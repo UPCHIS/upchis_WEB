@@ -1,0 +1,125 @@
+---
+import Base from "../layouts/Base.astro";
+import MorphHeader from "../components/MorphHeader.astro";
+import About from "../components/About.astro";
+import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Base>
+  <a class="sr-only" href="#main">
+    <span class="zh">跳到主要内容</span><span class="en">Skip to content</span>
+  </a>
+
+  <MorphHeader />
+
+  <main id="main">
+    <About />
+    <Contact />
+  </main>
+
+  <Footer />
+
+  <script>
+    // ============ 高级滚动动效：GSAP + ScrollTrigger ============
+    // 设计：进入每个 module 时，标题组以"遮罩拉开 + 大幅上移"强势进场，
+    // 内容子项再依次 stagger 滑入；[data-parallax] 元素轻微视差。
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersReduced) {
+      gsap.registerPlugin(ScrollTrigger);
+
+      // 1) 眉题 + 大标题：每节一个时间线，遮罩拉开强势入场
+      gsap.utils.toArray("section.block").forEach((section) => {
+        const eyebrow = section.querySelector(".eyebrow:not(.cap-head .eyebrow)");
+        const title = section.querySelector("h2.display");
+        if (!eyebrow && !title) return;
+
+        if (eyebrow) gsap.set(eyebrow, { yPercent: 40, autoAlpha: 0 });
+        if (title) gsap.set(title, { yPercent: 90, clipPath: "inset(0 0 100% 0)", autoAlpha: 0 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top 72%",
+            toggleActions: "play none none none",
+          },
+          defaults: { ease: "power3.out" },
+        });
+        if (eyebrow) tl.to(eyebrow, { yPercent: 0, autoAlpha: 1, duration: 0.6 });
+        if (title) {
+          tl.to(
+            title,
+            {
+              yPercent: 0,
+              clipPath: "inset(0 0 0% 0)",
+              autoAlpha: 1,
+              duration: 1.15,
+              ease: "power4.out",
+            },
+            eyebrow ? "-=0.2" : 0
+          );
+        }
+      });
+
+      // 2) 其余内容块（lede / 能力行 / CTA / note）各自进入视口时再入场
+      gsap.utils.toArray("[data-reveal]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { yPercent: 70, autoAlpha: 0 },
+          {
+            yPercent: 0,
+            autoAlpha: 1,
+            duration: 0.9,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 88%",
+              toggleActions: "play none none none",
+            },
+          }
+        );
+      });
+
+      // 统计数字（经验年数 / 核心团队人数）：各自从 0 计数涨到目标值
+      const counters = Array.from(document.querySelectorAll("[data-count-to]"));
+      counters.forEach((el) => {
+        const target = parseFloat(el.dataset.countTo) || 0;
+        const obj = { v: 0 };
+        gsap.to(obj, {
+          v: target,
+          duration: 1.6,
+          ease: "expo.out",
+          onUpdate() {
+            el.textContent = Math.round(obj.v);
+          },
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+        });
+      });
+
+      // 视差层：滚动时轻微位移，克制、不喧宾夺主
+      gsap.utils.toArray("[data-parallax]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { y: 40 },
+          {
+            y: -40,
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.6,
+            },
+          }
+        );
+      });
+    }
+  </script>
+</Base>
