@@ -843,7 +843,7 @@ html[data-lang="en"] footer .site-foot nav a .en {
   }
 }
 
-/* 服务项 svc-name：en 模式下 Film & Video / Web & Interaction / AI & Tech 需独占横排大字 */
+/* 服务项 svc-name：en 模式下 Film & Video / Web & Interaction / Vibe Coding & AIGC 需独占横排大字 */
 html[data-lang="en"] .svc-item .svc-zh .en {
   font-family: var(--font-latin);
   font-size: clamp(1.8rem, 4.6vw, 3.4rem);

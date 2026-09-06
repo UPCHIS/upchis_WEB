@@ -73,7 +73,7 @@ upchis_WEB/
 | --- | --- | --- |
 | Hero 首屏 | 巨型 UPCHIS 大字（得意黑）+ slogan「为新时代创造」+ 开场动画 | MorphHeader |
 | 悬浮胶囊导航 | logo（大字 morph 而来）+ 导航链接 + 语言切换按钮 | MorphHeader |
-| 关于 | slogan 大标题、介绍文案（双语）、GitHub Star 统计、核心团队 3 人、能力词条（影像 / 网站与交互 / AI 与开发） | About |
+| 关于 | slogan 大标题、介绍文案（双语）、GitHub Star 统计、核心团队 3 人、能力词条（影像 / 网站与交互 / AI Vibe Coding 与 AIGC） | About |
 | 联系 | 眉题 + CTA + 邮箱按钮 + 说明 | Contact |
 | 页脚 | 品牌字、年份、导航 | Footer |
 
