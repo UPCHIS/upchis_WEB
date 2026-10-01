@@ -583,6 +583,192 @@ h2.display .en-line {
 }
 
 /* ============================================================
+   PROJECTS — 我们的项目 · 整卡可点击的作品卡
+   ------------------------------------------------------------
+   · 卡片 = 链接：发丝描边 + 半透明白底，hover 轻微抬起；
+   · 悬停时项目名被酸绿高亮从左扫过（与 .stat-num / .lede strong
+     同一套「荧光笔」语言），左边缘长出一道酸绿细条；
+   · 版式三栏：序号 │ 名称+介绍+标签 │ 网址+箭头。
+   ============================================================ */
+.proj-grid {
+  display: grid;
+  gap: clamp(0.9rem, 2.2vw, 1.4rem);
+}
+
+.proj-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.4rem);
+  padding: clamp(1.3rem, 3.4vw, 2.1rem) clamp(1.1rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 251, 240, 0.34);
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease),
+    background 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+/* 左边缘的酸绿细条：hover 时从中间长出来 */
+.proj-card::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  width: 3px;
+  height: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  transform: translateY(-50%);
+  transition: height 0.4s var(--ease);
+}
+
+.proj-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(90, 74, 48, 0.45);
+  background: rgba(255, 251, 240, 0.68);
+  box-shadow: 0 22px 46px -34px rgba(23, 23, 26, 0.6);
+}
+
+.proj-card:hover::before {
+  height: calc(100% - 2.6rem);
+}
+
+.proj-index {
+  align-self: start;
+  padding-top: 0.6rem;
+  font-family: var(--font-latin);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+}
+
+.proj-body {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.proj-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3.8vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  justify-self: start;
+  background-image: linear-gradient(transparent 64%, var(--accent) 64%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition: background-size 0.5s var(--ease);
+}
+
+.proj-card:hover .proj-name {
+  background-size: 100% 100%;
+}
+
+.proj-desc {
+  display: block;
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: 0.98rem;
+  color: var(--ink-soft);
+  max-width: 52ch;
+}
+
+.proj-desc.en {
+  font-family: var(--font-latin), var(--font-zh);
+}
+
+.proj-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.2rem;
+  margin-top: 0.15rem;
+}
+
+.proj-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+}
+
+.proj-tag::before {
+  content: "/";
+  font-family: var(--font-latin);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.proj-tag .en {
+  font-family: var(--font-latin);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* en 模式：中文标签退场后，英文标签转正为正常标签字 */
+html[data-lang="en"] .proj-tag .en {
+  font-size: 0.82rem;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  color: var(--ink-faint);
+}
+
+.proj-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-latin);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transition: color 0.3s var(--ease);
+}
+
+.proj-url {
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s var(--ease);
+}
+
+.proj-card:hover .proj-go {
+  color: var(--ink);
+}
+
+.proj-card:hover .proj-url {
+  border-color: var(--accent);
+}
+
+.proj-go .arr {
+  transition: transform 0.3s var(--ease);
+}
+
+.proj-card:hover .proj-go .arr {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 720px) {
+  .proj-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: start;
+  }
+
+  .proj-index {
+    padding-top: 0;
+  }
+
+  .proj-go {
+    font-size: 0.88rem;
+  }
+}
+
+/* ============================================================
    CONTACT — editorial light, big type CTA
    ============================================================ */
 .contact-area {

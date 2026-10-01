@@ -1,0 +1,84 @@
+---
+// 项目 · projects
+// 我们的项目卡片列表：每条 = 一个对外可访问的作品（点击整卡跳转）
+// 新增项目只需往 projects 数组里追加一项，卡片样式自动沿用。
+type Project = {
+  name: string;
+  url: string;
+  label: string; // 展示用网址（去掉协议，更干净）
+  zh: string; // 中文一句话介绍
+  en: string; // 英文一句话介绍（仅英文模式展示）
+  tags: { zh: string; en: string }[];
+};
+
+const projects: Project[] = [
+  {
+    name: "BiuBox",
+    url: "https://biubox.upchis.work",
+    label: "biubox.upchis.work",
+    zh: "一个校园话题社区：帖子在这里叫「话题」，讨论区像发短信一样聊天。",
+    en: "A campus topic community: posts become “Topics”, and threads read like text messages.",
+    tags: [
+      { zh: "校园论坛", en: "Campus forum" },
+      { zh: "网站与交互", en: "Web & Interaction" },
+    ],
+  },
+];
+---
+
+<section class="block" id="projects" aria-labelledby="projects-h">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow" data-reveal>
+        <span class="zh">项目</span>
+        <span class="en">Projects</span>
+      </p>
+      <h2 class="display" id="projects-h" data-reveal>
+        <span class="zh t-zh">我们自己做的产品</span>
+        <span class="en t-en">Products we build ourselves</span>
+        <span class="en-line">Our projects</span>
+      </h2>
+    </div>
+
+    <div class="proj-grid" data-reveal>
+      {
+        projects.map((p, i) => (
+          <a
+            class="proj-card"
+            href={p.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${p.name} · ${p.label}`}
+          >
+            <span class="proj-index" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+
+            <span class="proj-body">
+              <span class="proj-name">{p.name}</span>
+              <span class="proj-desc zh">{p.zh}</span>
+              <span class="proj-desc en" data-en-only>
+                {p.en}
+              </span>
+              <span class="proj-tags">
+                {p.tags.map((t) => (
+                  <span class="proj-tag">
+                    <span class="zh">{t.zh}</span>
+                    <span class="en">{t.en}</span>
+                  </span>
+                ))}
+              </span>
+            </span>
+
+            <span class="proj-go">
+              <span class="proj-url">{p.label}</span>
+              <span class="arr" aria-hidden="true">
+                ↗
+              </span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

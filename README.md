@@ -18,7 +18,7 @@ UPCHIS 官网 = 一个**单页静态站**，定位是"新时代内容工作室"�
 
 **一句话构建思路：**
 
-> 一个"品牌单页"：首屏靠大字 + 开场动画抓注意力；滚动时大字"飞进"顶部悬浮导航成为 logo；往下按「关于 → 数据 → 能力词条 → 联系」递进展示；全程 CSS 变量驱动主题、`.zh/.en` 约定驱动双语文案；最后是牛皮纸 + 斜体字 + 高对比强调色的视觉识别。
+> 一个"品牌单页"：首屏靠大字 + 开场动画抓注意力；滚动时大字"飞进"顶部悬浮导航成为 logo；往下按「关于 → 数据 → 能力词条 → 项目 → 联系」递进展示；全程 CSS 变量驱动主题、`.zh/.en` 约定驱动双语文案；最后是牛皮纸 + 斜体字 + 高对比强调色的视觉识别。
 
 ---
 
@@ -60,6 +60,7 @@ upchis_WEB/
    ├─ components/
    │  ├─ MorphHeader.astro      # 首屏 hero + 胶囊导航 + 语言切换 + opening + morph（最复杂组件）
    │  ├─ About.astro            # 关于区：slogan、文案、数据统计、能力词条
+   │  ├─ Projects.astro         # 项目区：「我们的项目」卡片（顶部 projects 数组驱动）
    │  ├─ Contact.astro          # 联系区（邮箱为常量）
    │  └─ Footer.astro           # 页脚
    └─ styles/global.css         # 全部设计 token 与样式（唯一样式文件）
@@ -74,6 +75,7 @@ upchis_WEB/
 | Hero 首屏 | 巨型 UPCHIS 大字（得意黑）+ slogan「为新时代创造」+ 开场动画 | MorphHeader |
 | 悬浮胶囊导航 | logo（大字 morph 而来）+ 导航链接 + 语言切换按钮 | MorphHeader |
 | 关于 | slogan 大标题、介绍文案（双语）、GitHub Star 统计、核心团队 3 人、能力词条（影像 / 网站与交互 / AI Vibe Coding 与 AIGC） | About |
+| 项目 | 眉题 + 标题 + 项目卡列表（整卡外链：BiuBox → https://biubox.upchis.work） | Projects |
 | 联系 | 眉题 + CTA + 邮箱按钮 + 说明 | Contact |
 | 页脚 | 品牌字、年份、导航 | Footer |
 
@@ -165,6 +167,7 @@ upchis_WEB/
 | 团队人数 | `About.astro` 中 `data-count-to`（现为 3） |
 | GitHub Star 偏移 | `About.astro` 中 `data-star-adjust`（现为 22） |
 | 能力词条 | `About.astro` 顶部 `caps` 数组 |
+| 项目卡片（名称 / 网址 / 介绍 / 标签） | `Projects.astro` 顶部 `projects` 数组（追加一项即多一张卡） |
 | slogan / 区块文案 | 各组件 `.zh/.en` 文本 |
 | 全站配色 | `global.css` `:root` |
 | 语言图标 | `public/translate-you.svg` |
