@@ -11,11 +11,10 @@ const year = new Date().getFullYear();
         <span class="en" data-en-only> · {year} · Creating for the new era</span>
       </p>
       <nav aria-label="页脚导航">
-        <a href="#about"><span class="zh">关于</span><span class="en">About</span></a>
+        <!-- 只保留两条站内路由：成员页与赞赏页（原「关于 / 服务 / 联系」锚点链接已移除） -->
+        <a href="/members"><span class="zh">成员</span><span class="en">Members</span></a>
         <span aria-hidden="true" style="margin: 0 0.6rem; opacity: 0.4">/</span>
-        <a href="#services"><span class="zh">服务</span><span class="en">Services</span></a>
-        <span aria-hidden="true" style="margin: 0 0.6rem; opacity: 0.4">/</span>
-        <a href="#contact"><span class="zh">联系</span><span class="en">Contact</span></a>
+        <a href="/support"><span class="zh">赞赏</span><span class="en">Support</span></a>
       </nav>
     </div>
   </div>

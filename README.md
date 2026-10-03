@@ -52,11 +52,17 @@ upchis_WEB/
 ├─ public/
 │  ├─ favicon.svg
 │  ├─ translate-you.svg         # 语言切换按钮图标
+│  ├─ zanshang.jpg              # 赞赏码（源文件为项目根目录的「赞赏.jpg」，已移入 public）
 │  └─ fonts/SmileySans-Oblique.otf   # 标题字体（得意黑）
 ├─ docs/reference/              # 设计参考截图（仅内部查阅）
 └─ src/
    ├─ layouts/Base.astro        # HTML 骨架、meta、字体、全局样式、.kraft-grain 噪点层、html.js 标记
    ├─ pages/index.astro         # 页面组装 + 页级 GSAP（进场/计数/视差）
+   ├─ pages/biubox.astro        # 独立单页：资金困难公告（居中大字 + 蓝色小字入口）
+   ├─ pages/support.astro       # 独立单页：赞赏码
+   ├─ pages/members.astro       # 成员页（members 数组驱动，含可选头像字段；末行为加入我们入口）
+   ├─ pages/join.astro          # 加入我们页（照首页联系区格式：眉题 + 大标题 + 邮箱按钮 + 招募说明）
+   ├─ consts.ts                 # 共享常量（EMAIL：联系区与加入页共用）
    ├─ components/
    │  ├─ MorphHeader.astro      # 首屏 hero + 胶囊导航 + 语言切换 + opening + morph（最复杂组件）
    │  ├─ About.astro            # 关于区：slogan、文案、数据统计、能力词条
@@ -75,11 +81,22 @@ upchis_WEB/
 | Hero 首屏 | 巨型 UPCHIS 大字（得意黑）+ slogan「为新时代创造」+ 开场动画 | MorphHeader |
 | 悬浮胶囊导航 | logo（大字 morph 而来）+ 导航链接 + 语言切换按钮 | MorphHeader |
 | 关于 | slogan 大标题、介绍文案（双语）、GitHub Star 统计、核心团队 3 人、能力词条（影像 / 网站与交互 / AI Vibe Coding 与 AIGC） | About |
-| 项目 | 眉题 + 标题 + 项目卡列表（整卡外链：BiuBox → https://biubox.upchis.work） | Projects |
+| 项目 | 眉题 + 标题「我们做的产品」+ 项目卡列表（整卡链接：BiuBox → 站内 `/biubox`） | Projects |
 | 联系 | 眉题 + CTA + 邮箱按钮 + 说明 | Contact |
-| 页脚 | 品牌字、年份、导航 | Footer |
+| 页脚 | 品牌字、年份、导航（成员 → `/members`、赞赏 → `/support`；原「关于 / 服务 / 联系」锚点已移除） | Footer |
 
 数据来源说明：GitHub Star 统计为前端直连 GitHub 公开 API 求和（该组织全部公开仓库 star），支持手动偏移 `data-star-adjust`；无后端。
+
+**独立单页（不在首页滚动流程内，同样由 Base 布局渲染）：**
+
+| 路由 | 内容 | 归属文件 |
+| --- | --- | --- |
+| `/biubox` | 整屏居中：大字「看来网站遇到了资金困难≡(▔﹏▔)≡」+ 蓝色小字链接「帮助我们度过困难吧！」→ `/support` | `pages/biubox.astro` |
+| `/support` | 整屏居中：赞赏码图片（`/zanshang.jpg`）+ 说明 + 返回首页 | `pages/support.astro` |
+| `/members` | 成员页：区块头（眉题 + 标题 + 导语）+ 发丝分行名单（序号 / 姓名 / 分工 / 简介，可选头像），末行为「加入我们」整行链接 → `/join`，底部复用站内页脚 | `pages/members.astro` |
+| `/join` | 加入我们：眉题 + 大标题 + 邮箱按钮 + 三段招募说明，版式与首页联系区同款，顶部返回成员页，底部复用站内页脚 | `pages/join.astro` |
+
+两张单页共用 `global.css` 末尾的「NOTICE & SUPPORT」样式段：内容居中、沿用四档字号，蓝色只出现在公告页那条链接上（`--link`）。
 
 ---
 
@@ -95,6 +112,14 @@ upchis_WEB/
 | `--accent` | 强调色（酸绿） |
 | `--font-display` | 标题字体（得意黑 → Space Grotesk → 中文兜底） |
 | `--font-latin` / `--font-zh` | 正文西文 / 中文栈 |
+| `--fs-title` / `--fs-sub` / `--fs-body` / `--fs-note` | 四档字号：标题 28 / 分区标题 18 / 正文 16 / 附加文字 14（桌面端峰值 px，小屏 clamp 收缩） |
+| `--link` / `--link-strong` | 公告页蓝色链接色（悬停加深）。仅这一处蓝色，全站强调色仍是 `--accent` 酸绿 |
+
+**字号四档（全站唯一排版尺度）：** 所有文字字号都走 `--fs-title/--fs-sub/--fs-body/--fs-note`，桌面端（视口 ≥ 620px）精确落到 **28 / 18 / 16 / 14 px**，小屏按各 token 的 clamp 下限收缩；改档位只改 `:root` 四个值即可。
+
+- 分档归属：`h2.display`、`.big-cta`（含 en 模式 `.big-cta .en`）→ 标题；`.hero-foot .zh`、`.stat-caption .zh`、`.ticker-item`、`.svc-item .svc-zh`、`.proj-name` → 分区标题；`body` 基线与 `.lede`、`.about-side p`、`.svc-desc`、`.proj-desc`、`.contact-note`、`.btn-mail`、`.pill-links a`、`.proj-go`、页脚品牌字 → 正文；`.eyebrow`、`.en-line`、`.hero-foot .en`、`.stat-caption .en`、`.proj-index`、`.proj-tag`、`.foot-inner`、`.mq-word` → 附加文字。
+- **例外（不参与四档）**：`.mega` 首屏字标、`.morph-pill .brand span` 胶囊字标（JS morph 几何按字号算缩放比，改它会破坏字标飞入）、`.stat-num/.stat-suffix/.stat-unit` 统计数字、`.mq-star` 星形图标（按附加文字等比缩放）。
+- **关于区例外（首页 `#about`）**：该区保留引入四档之前的流式字号方案——区块标题 `clamp(2.1rem, 5.6vw, 4.3rem)`、标题下英文注 `0.28em`、导语 `clamp(1.25rem, 2.4vw, 1.85rem)`、侧栏正文 `1.02rem`、统计说明 `clamp(0.95rem, 1.6vw, 1.2rem)` / `clamp(0.72rem, 1vw, 0.85rem)`、能力词条 `clamp(0.95rem, 1.8vw, 1.3rem)`、眉题 `0.78rem`、横幅小字 `clamp(0.62rem, 1.25vw, 0.9rem)`。规则集中在 `global.css` 的「关于区字号例外」段，全部以 `#about` 限定作用域，其他区块不受影响；想让关于区也跟四档，删掉那一段即可。
 
 **牛皮纸质感 = 两层：**
 
@@ -163,11 +188,16 @@ upchis_WEB/
 
 | 想改 | 位置 |
 | --- | --- |
-| 合作邮箱 | `Contact.astro` 顶部 `const email` |
+| 合作邮箱 | `src/consts.ts` 的 `EMAIL`（联系区与加入页共用；原先写在 `Contact.astro` 顶部） |
 | 团队人数 | `About.astro` 中 `data-count-to`（现为 3） |
 | GitHub Star 偏移 | `About.astro` 中 `data-star-adjust`（现为 22） |
 | 能力词条 | `About.astro` 顶部 `caps` 数组 |
 | 项目卡片（名称 / 网址 / 介绍 / 标签） | `Projects.astro` 顶部 `projects` 数组（追加一项即多一张卡） |
+| BiuBox 卡片跳转目标 | `Projects.astro` 中 `projects[0].url`（现为站内 `/biubox`，不再是外链） |
+| 赞赏码图片 | `public/zanshang.jpg`（替换同名文件即可，`support.astro` 里的 `width/height` 属性同步更新） |
+| 公告页文案 / 蓝色小字 | `pages/biubox.astro`（大字与链接文字直接写在标签里） |
+| 成员名单（姓名 / 分工 / 简介 / 头像） | `pages/members.astro` 顶部 `members` 数组（追加一项即多一位；`photo` 留空则不渲染头像） |
+| 加入我们文案（招募说明 / 大标题） | `pages/join.astro` 的 `.big-cta` 与 `.contact-note`；成员页末行文案在 `pages/members.astro` |
 | slogan / 区块文案 | 各组件 `.zh/.en` 文本 |
 | 全站配色 | `global.css` `:root` |
 | 语言图标 | `public/translate-you.svg` |

@@ -27,6 +27,22 @@
   --font-latin: "Space Grotesk Variable", "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
 
+  /* type scale — 全站四档字号
+     标题 28 / 分区标题 18 / 正文 16 / 附加文字 14（桌面端峰值 px）。
+     小屏用 clamp 下限收缩；桌面端（≥620px 视口）精确落在 28/18/16/14。
+     例外（身份型 / 数字型，不参与四档）：
+       .mega 首屏字标、.morph-pill .brand span 胶囊字标（JS morph 几何依赖其字号）、
+       .stat-num / .stat-suffix / .stat-unit 统计数字、.mq-star 星形图标。 */
+  --fs-title: clamp(1.25rem, calc(2.2vw + 0.9rem), 1.75rem); /* 20 → 28px · 标题 */
+  --fs-sub: clamp(1rem, calc(1.2vw + 0.7rem), 1.125rem); /* 16 → 18px · 分区标题 */
+  --fs-body: clamp(0.9rem, calc(0.6vw + 0.8rem), 1rem); /* 14.4 → 16px · 正文 */
+  --fs-note: clamp(0.8rem, calc(0.4vw + 0.75rem), 0.875rem); /* 12.8 → 14px · 附加文字 */
+
+  /* 功能性链接色：仅公告页那条蓝色小字使用（需求指定）。
+     全站强调色仍是酸绿 --accent，它不是第二个强调色，只是链接语义色。 */
+  --link: #1d4ed8; /* 牛皮纸底上对比度 ≈ 4.6:1，达 WCAG AA */
+  --link-strong: #16389f;
+
   /* rhythm */
   --gutter: clamp(1.25rem, 5vw, 4.5rem);
   --section-gap: clamp(5.5rem, 14vh, 11rem);
@@ -56,6 +72,7 @@ body {
     linear-gradient(180deg, #ead9ad, #e2cfa0 55%, #dcc690);
   color: var(--ink);
   font-family: var(--font-latin), var(--font-zh);
+  font-size: var(--fs-body); /* 正文 16px */
   font-weight: 400;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
@@ -203,13 +220,13 @@ html.js .mega {
 
 .hero-foot .zh {
   font-family: var(--font-zh);
-  font-size: clamp(0.98rem, 1.6vw, 1.25rem);
+  font-size: var(--fs-sub); /* 分区标题 18px */
   font-weight: 500;
   letter-spacing: 0.14em;
 }
 
 .hero-foot .en {
-  font-size: clamp(0.7rem, 1.05vw, 0.86rem);
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-weight: 500;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -276,7 +293,7 @@ html.js .morph-pill {
 
 .morph-pill .pill-links a {
   font-family: var(--font-zh), var(--font-latin);
-  font-size: 0.95rem;
+  font-size: var(--fs-body); /* 正文 16px */
   font-weight: 500;
   padding: 0.4rem clamp(0.5rem, 0.9vw, 0.85rem);
   border-radius: 999px;
@@ -286,7 +303,7 @@ html.js .morph-pill {
 }
 
 .morph-pill .pill-links a .en {
-  font-size: 0.72rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-faint);
@@ -323,7 +340,7 @@ section.block {
 .section-head .eyebrow,
 .cap-head .eyebrow {
   font-family: var(--font-latin);
-  font-size: 0.78rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-weight: 600;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -341,10 +358,11 @@ section.block {
   background: var(--accent);
 }
 
-h2.display {
+h2.display,
+h1.display {
   font-family: var(--font-zh), var(--font-latin);
   font-weight: 700;
-  font-size: clamp(2.1rem, 5.6vw, 4.3rem);
+  font-size: var(--fs-title); /* 标题 28px */
   line-height: 1.18;
   letter-spacing: -0.01em;
   max-width: 18ch;
@@ -353,12 +371,66 @@ h2.display {
 h2.display .en-line {
   display: block;
   font-family: var(--font-latin);
-  font-size: 0.28em;
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-faint);
   margin-top: 0.9em;
+}
+
+/* ---------- 关于区字号例外（首页 #about） ----------
+   全站走四档字号，唯独首页「关于」区保留改动前的流式字号方案
+   （数值取自引入四档之前的版本）：区块标题、导语更大，统计说明
+   与能力词条回到原尺寸。作用域限定在 #about，其他区块不受影响。
+   —— 如需让关于区也跟四档，删掉本段即可。 */
+#about .section-head .eyebrow {
+  font-size: 0.78rem;
+}
+
+/* en 模式下眉题里的英文词会转正，关于区这里同样回到改前的 0.8rem */
+html[data-lang="en"] #about .section-head .eyebrow .en {
+  font-size: 0.8rem;
+}
+
+#about h2.display {
+  font-size: clamp(2.1rem, 5.6vw, 4.3rem);
+}
+
+#about h2.display .en-line {
+  font-size: 0.28em; /* 随标题等比缩放，回到改前的相对字号 */
+}
+
+#about .about-grid .lede {
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+}
+
+#about .about-side p {
+  font-size: 1.02rem;
+}
+
+#about .about-side p.en {
+  font-size: 0.92rem;
+}
+
+html[data-lang="en"] #about .about-side p.en {
+  font-size: 1.02rem;
+}
+
+#about .stat-caption .zh {
+  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+}
+
+#about .stat-caption .en {
+  font-size: clamp(0.72rem, 1vw, 0.85rem);
+}
+
+#about .ticker-item {
+  font-size: clamp(0.95rem, 1.8vw, 1.3rem);
+}
+
+#about .mq-word {
+  font-size: clamp(0.62rem, 1.25vw, 0.9rem);
 }
 
 /* ============================================================
@@ -432,14 +504,14 @@ h2.display .en-line {
 
 .stat-caption .zh {
   font-family: var(--font-zh), var(--font-latin);
-  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+  font-size: var(--fs-sub); /* 分区标题 18px */
   font-weight: 600;
   letter-spacing: 0.04em;
 }
 
 .stat-caption .en {
   font-family: var(--font-latin);
-  font-size: clamp(0.72rem, 1vw, 0.85rem);
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-weight: 600;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -454,7 +526,7 @@ h2.display .en-line {
 
 .about-grid .lede {
   font-family: var(--font-zh), var(--font-latin);
-  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
+  font-size: var(--fs-body); /* 正文 16px */
   line-height: 1.75;
   font-weight: 500;
   max-width: 32ch;
@@ -475,11 +547,11 @@ h2.display .en-line {
 .about-side p {
   color: var(--ink-soft);
   font-family: var(--font-zh), var(--font-latin);
-  font-size: 1.02rem;
+  font-size: var(--fs-body); /* 正文 16px */
 }
 
 .about-side p.en {
-  font-size: 0.92rem;
+  font-size: var(--fs-body); /* 正文 16px（en 模式下即主正文） */
   color: var(--ink-faint);
 }
 
@@ -501,7 +573,7 @@ h2.display .en-line {
   align-items: center;
   gap: 0.7rem;
   font-family: var(--font-zh), var(--font-latin);
-  font-size: clamp(0.95rem, 1.8vw, 1.3rem);
+  font-size: var(--fs-sub); /* 分区标题 18px */
   font-weight: 600;
   color: var(--ink);
   letter-spacing: 0.04em;
@@ -552,7 +624,7 @@ h2.display .en-line {
 
 .svc-item .svc-zh {
   font-family: var(--font-zh);
-  font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+  font-size: var(--fs-sub); /* 分区标题 18px */
   font-weight: 700;
   line-height: 1.2;
 }
@@ -560,7 +632,7 @@ h2.display .en-line {
 /* zh 模式：服务名英文以小号旁注跟在中文后（中英结合） */
 .svc-item .svc-zh .en {
   font-family: var(--font-latin);
-  font-size: clamp(1rem, 1.9vw, 1.5rem);
+  font-size: var(--fs-sub); /* 分区标题 18px */
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ink-soft);
@@ -578,7 +650,7 @@ h2.display .en-line {
 
 .svc-item .svc-desc {
   font-family: var(--font-zh), var(--font-latin);
-  font-size: 1rem;
+  font-size: var(--fs-body); /* 正文 16px */
   color: var(--ink-soft);
 }
 
@@ -638,7 +710,7 @@ h2.display .en-line {
   align-self: start;
   padding-top: 0.6rem;
   font-family: var(--font-latin);
-  font-size: 0.72rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-weight: 700;
   letter-spacing: 0.2em;
   color: var(--ink-faint);
@@ -653,7 +725,7 @@ h2.display .en-line {
 .proj-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(1.6rem, 3.8vw, 2.6rem);
+  font-size: var(--fs-sub); /* 分区标题 18px */
   line-height: 1.1;
   letter-spacing: -0.03em;
   justify-self: start;
@@ -670,7 +742,7 @@ h2.display .en-line {
 .proj-desc {
   display: block;
   font-family: var(--font-zh), var(--font-latin);
-  font-size: 0.98rem;
+  font-size: var(--fs-body); /* 正文 16px */
   color: var(--ink-soft);
   max-width: 52ch;
 }
@@ -691,7 +763,7 @@ h2.display .en-line {
   align-items: center;
   gap: 0.45rem;
   font-family: var(--font-zh), var(--font-latin);
-  font-size: 0.82rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-weight: 600;
   letter-spacing: 0.05em;
   color: var(--ink-faint);
@@ -706,14 +778,14 @@ h2.display .en-line {
 
 .proj-tag .en {
   font-family: var(--font-latin);
-  font-size: 0.68rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 /* en 模式：中文标签退场后，英文标签转正为正常标签字 */
 html[data-lang="en"] .proj-tag .en {
-  font-size: 0.82rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   letter-spacing: 0.05em;
   text-transform: none;
   color: var(--ink-faint);
@@ -724,7 +796,7 @@ html[data-lang="en"] .proj-tag .en {
   align-items: center;
   gap: 0.65rem;
   font-family: var(--font-latin);
-  font-size: 0.95rem;
+  font-size: var(--fs-body); /* 正文 16px */
   font-weight: 600;
   color: var(--ink-soft);
   white-space: nowrap;
@@ -764,7 +836,7 @@ html[data-lang="en"] .proj-tag .en {
   }
 
   .proj-go {
-    font-size: 0.88rem;
+    font-size: var(--fs-body); /* 正文 16px（窄屏由 token 收缩） */
   }
 }
 
@@ -778,7 +850,7 @@ html[data-lang="en"] .proj-tag .en {
 
 .contact-area .big-cta {
   font-family: var(--font-zh), var(--font-latin);
-  font-size: clamp(2.4rem, 7vw, 5.6rem);
+  font-size: var(--fs-title); /* 标题 28px */
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -793,7 +865,7 @@ html[data-lang="en"] .proj-tag .en {
   color: #f6f5f1;
   font-family: var(--font-latin);
   font-weight: 600;
-  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  font-size: var(--fs-body); /* 正文 16px */
   letter-spacing: -0.01em;
   padding: 1rem 1.8rem;
   border-radius: 999px;
@@ -817,7 +889,7 @@ html[data-lang="en"] .proj-tag .en {
 .contact-note {
   color: var(--ink-soft);
   font-family: var(--font-zh), var(--font-latin);
-  font-size: 1rem;
+  font-size: var(--fs-body); /* 正文 16px */
   max-width: 46ch;
 }
 
@@ -837,14 +909,14 @@ footer.site-foot {
   align-items: center;
   gap: 1rem 2.5rem;
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-family: var(--font-zh), var(--font-latin);
 }
 
 .foot-inner .word {
   font-family: var(--font-latin);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: var(--fs-body); /* 正文 16px */
   color: var(--ink);
   letter-spacing: 0.04em;
 }
@@ -868,7 +940,7 @@ footer.site-foot {
   border: 1px solid var(--line);
   backdrop-filter: blur(12px);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--fs-body); /* 正文 16px（↑ 图标字号） */
   z-index: 90;
   box-shadow: 0 10px 26px -14px rgba(23, 23, 26, 0.3);
   transition: transform 0.3s var(--ease), background 0.3s var(--ease);
@@ -995,7 +1067,7 @@ html[data-lang="en"] .en-line {
 /* -- 中英并置的元素，在 en 模式下无中文可参照时转正占位 -- */
 /* hero 标语：en 模式下 .en 行成为唯一标语，放大转正 */
 html[data-lang="en"] .hero-foot .en {
-  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  font-size: var(--fs-sub); /* 分区标题 18px（en 模式下成为唯一标语） */
   letter-spacing: 0.16em;
   text-transform: none;
   color: var(--ink-soft);
@@ -1004,7 +1076,7 @@ html[data-lang="en"] .hero-foot .en {
 
 /* en 模式：导航链接的英文标签（zh 模式为小字旁注）转正为正常标题字 */
 html[data-lang="en"] .morph-pill .pill-links a .en {
-  font-size: 0.98rem;
+  font-size: var(--fs-body); /* 正文 16px */
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink-soft);
@@ -1032,7 +1104,7 @@ html[data-lang="en"] footer .site-foot nav a .en {
 /* 服务项 svc-name：en 模式下 Film & Video / Web & Interaction / Vibe Coding & AIGC 需独占横排大字 */
 html[data-lang="en"] .svc-item .svc-zh .en {
   font-family: var(--font-latin);
-  font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+  font-size: var(--fs-sub); /* 分区标题 18px */
   font-weight: 700;
   line-height: 1.2;
   color: var(--ink);
@@ -1041,7 +1113,7 @@ html[data-lang="en"] .svc-item .svc-zh .en {
 
 /* en 模式：区块 eyebrow 英文词（Are/What we do）正常标签字 */
 html[data-lang="en"] .section-head .eyebrow .en {
-  font-size: 0.8rem;
+  font-size: var(--fs-note); /* 附加文字 14px */
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink-faint);
@@ -1051,7 +1123,7 @@ html[data-lang="en"] .section-head .eyebrow .en {
 /* 大 CTA 文案：en 模式时英文行转正为大字 */
 html[data-lang="en"] .big-cta .en {
   font-family: var(--font-latin);
-  font-size: clamp(2rem, 5vw, 3.6rem);
+  font-size: var(--fs-title); /* 标题 28px */
   letter-spacing: -0.01em;
   color: var(--ink);
 }
@@ -1066,7 +1138,7 @@ footer .site-foot nav a .zh + .en {
 /* en 模式下 about 等英文正文正常排版颜色 */
 html[data-lang="en"] .about-side p.en {
   color: var(--ink-soft);
-  font-size: 1.02rem;
+  font-size: var(--fs-body); /* 正文 16px */
 }
 
 /* ============================================================
@@ -1140,7 +1212,7 @@ html[data-lang="en"] .mq-track--en {
 
 /* 小字细词：中英文共用一个尺码 */
 .mq-word {
-  font-size: clamp(0.62rem, 1.25vw, 0.9rem);
+  font-size: var(--fs-note); /* 附加文字 14px */
   font-weight: 500;
   line-height: 1.6;
   color: rgba(43, 36, 26, 0.74);
@@ -1159,7 +1231,7 @@ html[data-lang="en"] .mq-track--en {
 /* 酸性绿四角星分隔符 */
 .mq-star {
   color: var(--accent);
-  font-size: clamp(0.5rem, 0.95vw, 0.68rem);
+  font-size: calc(var(--fs-note) * 0.7); /* 星形图标：随附加文字等比缩放 */
   line-height: 1;
 }
 .mq-star svg {
@@ -1198,4 +1270,273 @@ html[data-lang="en"] .mq-track--en {
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
+}
+
+/* ============================================================
+   NOTICE & SUPPORT — BiuBox 落点公告页 / 赞赏页
+   ------------------------------------------------------------
+   · 两张独立单页：/biubox（资金困难公告）→ /support（赞赏码）；
+   · 内容整屏居中（需求指定），沿用全站四档字号与牛皮纸底，
+     不引入新设计系统；圆角与项目卡同为 18px；
+   · 页面各自只有 h1 + 一条链接，靠留白与字号拉开层级；
+   · 无 JS 依赖：入场只用一段 CSS 动画，reduced-motion 由全局
+     规则统一压掉。
+   ============================================================ */
+.notice-page,
+.support-page {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1.5rem, 8vh, 5rem) var(--gutter);
+  text-align: center;
+}
+
+.notice-inner,
+.support-card {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 3.5vh, 1.75rem);
+  animation: notice-rise 0.7s var(--ease) both;
+}
+
+/* 公告页大字：标题档 28px */
+.notice-title {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  max-width: 20ch;
+}
+
+/* 公告页蓝色小字：附加文字档 14px，唯一入口，下划线提示可点 */
+.notice-link {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-note);
+  font-weight: 600;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
+  transition: color 0.25s var(--ease), text-decoration-thickness 0.25s var(--ease);
+}
+
+.notice-link:hover {
+  color: var(--link-strong);
+  text-decoration-thickness: 2px;
+}
+
+/* 赞赏页：小标题走分区标题档，说明与返回走附加文字档 */
+.support-title {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-sub);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.support-qr {
+  width: min(74vw, 300px);
+  height: auto;
+  padding: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fffbf0;
+  box-shadow: 0 22px 46px -34px rgba(23, 23, 26, 0.6);
+}
+
+.support-note {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-note);
+  color: var(--ink-soft);
+}
+
+.support-back {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-note);
+  color: var(--ink-faint);
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.support-back:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+@keyframes notice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   MEMBERS / JOIN — 成员页（/members）与加入我们页（/join）
+   ------------------------------------------------------------
+   · 版式 = 顶部极简条（品牌字 + 返回）+ 区块头 + 内容；
+   · 成员名单刻意不用「等大三卡片」：用与能力清单同源的行式排版，
+     靠序号、字号与留白拉层级，避免模板感；
+   · 字号仍走四档：页标题 28 / 姓名 18 / 分工简介 16 / 序号英文名 14。
+   ============================================================ */
+.content-page {
+  padding-top: clamp(1.5rem, 4vh, 2.5rem);
+  padding-bottom: clamp(3rem, 9vh, 6rem);
+}
+
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding-bottom: clamp(1rem, 3vh, 1.6rem);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(2.5rem, 7vh, 5rem);
+}
+
+.page-brand {
+  font-family: var(--font-display);
+  font-size: var(--fs-sub); /* 分区标题 18px */
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.page-back {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-note); /* 附加文字 14px */
+  color: var(--ink-soft);
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.page-back:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.members-lede {
+  margin-top: 0.5rem;
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-body); /* 正文 16px */
+  color: var(--ink-soft);
+  max-width: 46ch;
+}
+
+.member-list {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.member-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem 2rem;
+  padding: clamp(1.4rem, 4vh, 2.2rem) 0.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.member-aside {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+}
+
+.member-index {
+  font-family: var(--font-latin);
+  font-size: var(--fs-note); /* 附加文字 14px */
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  padding-top: 0.35rem;
+}
+
+.member-photo {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 18px; /* 与项目卡同一圆角 */
+}
+
+.member-main {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.member-name {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-sub); /* 分区标题 18px */
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.member-name-en {
+  font-family: var(--font-latin);
+  font-size: var(--fs-note); /* 附加文字 14px */
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-left: 0.6em;
+}
+
+.member-role {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-body); /* 正文 16px */
+  color: var(--ink);
+}
+
+.member-role-en {
+  font-family: var(--font-latin);
+  font-size: var(--fs-note); /* 附加文字 14px */
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-left: 0.6em;
+}
+
+.member-bio {
+  font-family: var(--font-zh), var(--font-latin);
+  font-size: var(--fs-body); /* 正文 16px */
+  color: var(--ink-soft);
+  max-width: 52ch;
+}
+
+/* 名单末行「加入我们」：与成员行完全同构，整行是链接；
+   hover 沿用能力清单的右移 + 箭头前推，作为可点反馈 */
+.member-item--join {
+  transition: padding-left 0.45s var(--ease), background 0.35s var(--ease);
+}
+
+.member-item--join:hover {
+  padding-left: 1.2rem;
+  background: rgba(255, 251, 240, 0.5);
+}
+
+.member-join-arr {
+  margin-left: 0.5em;
+  color: var(--ink-faint);
+  transition: transform 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.member-item--join:hover .member-join-arr {
+  transform: translateX(4px);
+  color: var(--ink);
+}
+
+@media (max-width: 620px) {
+  .member-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .member-index {
+    padding-top: 0;
+  }
 }

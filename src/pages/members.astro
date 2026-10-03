@@ -1,0 +1,127 @@
+---
+// 成员页 · 站内路由 /members（页脚底部栏的「成员」入口）
+// · 名单由顶部 members 数组驱动，追加一项即多一位成员；
+// · 版式沿用全站四档字号与发丝分隔行（与能力清单同一语言），
+//   不使用等大三卡片，避免模板感；
+// · 无 JS 依赖，内容直接可见。
+import Base from "../layouts/Base.astro";
+import Footer from "../components/Footer.astro";
+
+type Member = {
+  name: string; // 中文名（zh 模式主文案）
+  en: string; // 英文名（小字旁注）
+  role: string; // 分工
+  roleEn: string; // 分工英文（小字旁注）
+  bio: string; // 一句话介绍
+  photo?: string; // 可选头像：放到 public/members/ 下，填 "/members/xxx.jpg"；留空则不渲染
+};
+
+// TODO: 把下面 3 条换成真实成员（当前为占位内容，页面上会原样显示「待填写」）。
+const members: Member[] = [
+  {
+    name: "欧乂.oy",
+    en: "AYSTBA",
+    role: "成立人",
+    roleEn: "Founder",
+    bio: "工作室的成立者",
+    photo: "",
+  },
+  {
+    name: "成员二",
+    en: "Member Two",
+    role: "分工待填写",
+    roleEn: "Role TBD",
+    bio: "一句话介绍待填写：负责什么、做过什么。",
+    photo: "",
+  },
+  {
+    name: "成员三",
+    en: "Member Three",
+    role: "分工待填写",
+    roleEn: "Role TBD",
+    bio: "一句话介绍待填写：负责什么、做过什么。",
+    photo: "",
+  },
+];
+---
+
+<Base title="UPCHIS · 成员" description="UPCHIS 的成员：影像、网站与交互、AI 技术开发。">
+  <main class="content-page" id="main">
+    <div class="container">
+      <header class="page-top">
+        <a class="page-brand" href="/">UPCHIS</a>
+        <a class="page-back" href="/">← 返回首页</a>
+      </header>
+
+      <div class="section-head">
+        <p class="eyebrow">
+          <span class="zh">成员</span>
+          <span class="en">Members</span>
+        </p>
+        <h1 class="display">做这些事的人</h1>
+        <p class="members-lede">
+          UPCHIS 是一个小团队：影像、网站与交互、AI 开发，都在这几个人手里完成。
+        </p>
+      </div>
+
+      <ul class="member-list">
+        {
+          members.map((m, i) => (
+            <li class="member-item">
+              <span class="member-aside">
+                <span class="member-index">{String(i + 1).padStart(2, "0")}</span>
+                {m.photo ? (
+                  <img
+                    class="member-photo"
+                    src={m.photo}
+                    alt={`${m.name} 的照片`}
+                    width="160"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : null}
+              </span>
+
+              <div class="member-main">
+                <h2 class="member-name">
+                  {m.name}
+                  <span class="member-name-en">{m.en}</span>
+                </h2>
+                <p class="member-role">
+                  {m.role}
+                  <span class="member-role-en">{m.roleEn}</span>
+                </p>
+                <p class="member-bio">{m.bio}</p>
+              </div>
+            </li>
+          ))
+        }
+
+        <!-- 名单末行 = 加入我们：与成员行完全同格式，整行可点进 /join -->
+        <li>
+          <a class="member-item member-item--join" href="/join">
+            <span class="member-aside">
+              <span class="member-index">{String(members.length + 1).padStart(2, "0")}</span>
+            </span>
+
+            <div class="member-main">
+              <h2 class="member-name">
+                加入我们
+                <span class="member-name-en">Join Us</span>
+                <span class="member-join-arr" aria-hidden="true">→</span>
+              </h2>
+              <p class="member-role">
+                影像 / 网站与交互 / AI，都缺人
+                <span class="member-role-en">Open slots</span>
+              </p>
+              <p class="member-bio">如果你也认真做东西，欢迎来信聊聊。</p>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </main>
+
+  <Footer />
+</Base>

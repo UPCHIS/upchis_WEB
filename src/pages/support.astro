@@ -1,0 +1,22 @@
+---
+// 赞赏页 · 由公告页（/biubox）的蓝色小字进入
+// 图片位于 public/zanshang.jpg（源文件由项目根目录的「赞赏.jpg」移入）。
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="UPCHIS · 赞赏码" description="扫码支持 UPCHIS，谢谢你的支持。">
+  <main class="support-page" id="main">
+    <div class="support-card">
+      <h1 class="support-title">赞赏码</h1>
+      <img
+        class="support-qr"
+        src="/zanshang.jpg"
+        alt="UPCHIS 赞赏码"
+        width="1037"
+        height="1037"
+      />
+      <p class="support-note">扫码或长按识别，谢谢你的支持</p>
+      <a class="support-back" href="/">← 回到首页</a>
+    </div>
+  </main>
+</Base>

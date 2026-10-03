@@ -1,7 +1,7 @@
 ---
 // 联系 · contact CTA
-// 合作邮箱（暂无域名，先用个人邮箱；有域名后再替换）
-const email = "AYSTBA_aystba@outlook.com";
+// 合作邮箱统一取自 src/consts.ts（与加入我们页 /join 共用同一常量）
+import { EMAIL } from "../consts";
 ---
 
 <section class="block" id="contact" aria-label="联系 / Contact">
@@ -20,8 +20,8 @@ const email = "AYSTBA_aystba@outlook.com";
       </p>
 
       <div data-reveal>
-        <a class="btn-mail" href={`mailto:${email}?subject=${encodeURIComponent("项目合作 / Project inquiry")}`}>
-          {email}
+        <a class="btn-mail" href={`mailto:${EMAIL}?subject=${encodeURIComponent("项目合作 / Project inquiry")}`}>
+          {EMAIL}
           <span class="arr" aria-hidden="true">↗</span>
         </a>
       </div>

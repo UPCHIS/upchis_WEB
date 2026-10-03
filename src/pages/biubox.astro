@@ -1,0 +1,19 @@
+---
+// BiuBox 卡片落点 · 资金困难公告单页
+// · 整页只有一行大字 + 一行蓝色小字，内容居中；
+// · 小字是通往赞赏页（/support）的唯一入口；
+// · 复用 Base（牛皮纸底 + 噪点层 + 全站样式），不引入新设计系统。
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="UPCHIS · 网站遇到了资金困难"
+  description="看来网站遇到了资金困难，帮助我们度过困难吧。"
+>
+  <main class="notice-page" id="main">
+    <div class="notice-inner">
+      <h1 class="notice-title">看来网站遇到了资金困难≡(▔﹏▔)≡</h1>
+      <a class="notice-link" href="/support">帮助我们度过困难吧！</a>
+    </div>
+  </main>
+</Base>
