@@ -11,10 +11,20 @@ const year = new Date().getFullYear();
         <span class="en" data-en-only> · {year} · Creating for the new era</span>
       </p>
       <nav aria-label="页脚导航">
-        <!-- 只保留两条站内路由：成员页与赞赏页（原「关于 / 服务 / 联系」锚点链接已移除） -->
+        <!-- 站内路由：成员页与赞赏页（原「关于 / 服务 / 联系」锚点链接已移除） -->
         <a href="/members"><span class="zh">成员</span><span class="en">Members</span></a>
         <span aria-hidden="true" style="margin: 0 0.6rem; opacity: 0.4">/</span>
         <a href="/support"><span class="zh">赞赏</span><span class="en">Support</span></a>
+        <span aria-hidden="true" style="margin: 0 0.6rem; opacity: 0.4">/</span>
+        <!-- 外链：GitHub 组织主页。品牌名中英一致，故不拆 .zh/.en（en 模式下 .zh 会被隐藏） -->
+        <a
+          class="foot-github"
+          href="https://github.com/UPCHIS"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub<span class="arr" aria-hidden="true">↗</span>
+        </a>
       </nav>
     </div>
   </div>

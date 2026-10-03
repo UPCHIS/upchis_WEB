@@ -83,7 +83,7 @@ upchis_WEB/
 | 关于 | slogan 大标题、介绍文案（双语）、GitHub Star 统计、核心团队 2 人、能力词条（影像 / 网站与交互 / AI Vibe Coding 与 AIGC） | About |
 | 项目 | 眉题 + 标题「我们做的产品」+ 项目卡列表（整卡链接：BiuBox → 站内 `/biubox`） | Projects |
 | 联系 | 眉题 + CTA + 邮箱按钮 + 说明 | Contact |
-| 页脚 | 品牌字、年份、导航（成员 → `/members`、赞赏 → `/support`；原「关于 / 服务 / 联系」锚点已移除） | Footer |
+| 页脚 | 品牌字、年份、导航（成员 → `/members`、赞赏 → `/support`、GitHub ↗ → https://github.com/UPCHIS；原「关于 / 服务 / 联系」锚点已移除） | Footer |
 
 数据来源说明：GitHub Star 统计为前端直连 GitHub 公开 API 求和（该组织全部公开仓库 star），支持手动偏移 `data-star-adjust`；无后端。
 
@@ -190,6 +190,7 @@ upchis_WEB/
 | --- | --- |
 | 合作邮箱 | `src/consts.ts` 的 `EMAIL`（联系区与加入页共用；原先写在 `Contact.astro` 顶部） |
 | 团队人数 | `About.astro` 中 `data-count-to`（现为 2，需与 `pages/members.astro` 的 `members` 条数一致） |
+| 页脚 GitHub 外链 | `Footer.astro` 中 `.foot-github` 的 `href`（现为 https://github.com/UPCHIS，新窗口打开） |
 | GitHub Star 偏移 | `About.astro` 中 `data-star-adjust`（现为 22） |
 | 能力词条 | `About.astro` 顶部 `caps` 数组 |
 | 项目卡片（名称 / 网址 / 介绍 / 标签） | `Projects.astro` 顶部 `projects` 数组（追加一项即多一张卡） |

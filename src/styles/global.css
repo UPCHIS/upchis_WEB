@@ -927,6 +927,19 @@ footer.site-foot {
   text-underline-offset: 4px;
 }
 
+/* 页脚外链（GitHub）：箭头随 hover 前推，与项目卡 / 邮箱按钮同一套反馈语言 */
+.foot-inner a .arr {
+  display: inline-block;
+  margin-left: 0.25rem;
+  color: var(--ink-faint);
+  transition: transform 0.3s var(--ease), color 0.25s var(--ease);
+}
+
+.foot-inner a:hover .arr {
+  transform: translate(2px, -2px);
+  color: var(--ink);
+}
+
 .foot-top {
   position: fixed;
   right: clamp(0.9rem, 2vw, 1.6rem);
