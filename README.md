@@ -96,7 +96,7 @@ upchis_WEB/
 | `/members` | 成员页：区块头（眉题 + 标题 + 导语）+ 发丝分行名单（序号 / 姓名 / 分工 / 简介，可选头像），末行为「加入我们」整行链接 → `/join`，底部复用站内页脚 | `pages/members.astro` |
 | `/join` | 加入我们：眉题 + 大标题 + 邮箱按钮 + 三段招募说明，版式与首页联系区同款，顶部返回成员页，底部复用站内页脚 | `pages/join.astro` |
 
-两张单页共用 `global.css` 末尾的「NOTICE & SUPPORT」样式段：内容居中、沿用四档字号，蓝色只出现在公告页那条链接上（`--link`）。
+两张单页共用 `global.css` 末尾的「NOTICE & SUPPORT」样式段：内容居中、沿用四档字号，蓝色只出现在公告页那条链接上（`--link`；成员页每人的「His website」是第二处）。
 
 ---
 
@@ -113,7 +113,7 @@ upchis_WEB/
 | `--font-display` | 标题字体（得意黑 → Space Grotesk → 中文兜底） |
 | `--font-latin` / `--font-zh` | 正文西文 / 中文栈 |
 | `--fs-title` / `--fs-sub` / `--fs-body` / `--fs-note` | 四档字号：标题 28 / 分区标题 18 / 正文 16 / 附加文字 14（桌面端峰值 px，小屏 clamp 收缩） |
-| `--link` / `--link-strong` | 公告页蓝色链接色（悬停加深）。仅这一处蓝色，全站强调色仍是 `--accent` 酸绿 |
+| `--link` / `--link-strong` | 蓝色链接色（悬停加深），目前两处使用：公告页的蓝字、成员页每人的「His website」。全站强调色仍是 `--accent` 酸绿 |
 
 **字号四档（全站唯一排版尺度）：** 所有文字字号都走 `--fs-title/--fs-sub/--fs-body/--fs-note`，桌面端（视口 ≥ 620px）精确落到 **28 / 18 / 16 / 14 px**，小屏按各 token 的 clamp 下限收缩；改档位只改 `:root` 四个值即可。
 
@@ -121,12 +121,18 @@ upchis_WEB/
 - **例外（不参与四档）**：`.mega` 首屏字标、`.morph-pill .brand span` 胶囊字标（JS morph 几何按字号算缩放比，改它会破坏字标飞入）、`.stat-num/.stat-suffix/.stat-unit` 统计数字、`.mq-star` 星形图标（按附加文字等比缩放）。
 - **关于区例外（首页 `#about`）**：该区保留引入四档之前的流式字号方案——区块标题 `clamp(2.1rem, 5.6vw, 4.3rem)`、标题下英文注 `0.28em`、导语 `clamp(1.25rem, 2.4vw, 1.85rem)`、侧栏正文 `1.02rem`、统计说明 `clamp(0.95rem, 1.6vw, 1.2rem)` / `clamp(0.72rem, 1vw, 0.85rem)`、能力词条 `clamp(0.95rem, 1.8vw, 1.3rem)`、眉题 `0.78rem`、横幅小字 `clamp(0.62rem, 1.25vw, 0.9rem)`。规则集中在 `global.css` 的「关于区字号例外」段，全部以 `#about` 限定作用域，其他区块不受影响；想让关于区也跟四档，删掉那一段即可。
 
-**牛皮纸质感 = 两层：**
+**牛皮纸 + 视差 = 三层背景（速度各不相同）：**
 
-1. `body` 多层渐变底色（暖沙、带明暗）；
-2. `.kraft-grain` 固定噪点层（内联 SVG turbulence，`opacity:0.05`），滚动时 JS 给轻微位移（视差），制造纸张移动感。
+| 层 | 深度 | 内容 | 滚动速度 |
+| --- | --- | --- | --- |
+| `.paper-glow` | 最深 | 缓慢滑动的暖光（radial-gradient） | `0.06` |
+| `.kraft-fiber` | 中层 | 粗纤维噪点（低频 turbulence，520px tile） | `0.14` |
+| `.kraft-grain` | 最近 | 细颗粒噪点（高频 turbulence，240px tile） | `0.30` |
 
-**层叠约定（z-index）：** grain `0` → `#main/.site-foot` `1` → 胶囊 `100` → mega 大字 `120` → 返回顶部按钮 `90`。
+三层都是 `position:fixed` + `inset:-40vh 0`（上下各留出血）+ `pointer-events:none`，只位移 `transform`（走合成层，不触发重排）。速度表写在 `Base.astro` 页尾脚本里，**改视差强弱只改那一处 `LAYERS` 的 `speed`**（0 = 不动，数值越大移动越多）。均匀噪点层用「取模回绕」把位移限制在出血内，所以速度可以给大也不会露边；有形态的光晕层直接限幅。
+另外 `body` 本身仍有多层渐变底色（暖沙、带明暗）作为最底。
+
+**层叠约定（z-index）：** 纸张三层 `0` → `#main/.site-foot` `1` → 胶囊 `100` → mega 大字 `120` → 返回顶部按钮 `90`。
 
 ---
 
@@ -170,7 +176,9 @@ upchis_WEB/
 1. 每个 `section.block`：眉题 → 标题组（clip 揭开 + 大位移）→ 其余 `[data-reveal]` 各自以自身为 trigger 进场（不绑定父节，避免"未滚到先播完"）。
 2. `[data-count-to="N"]`：滚动到视口从 0 数到 N（核心团队 2 人，与成员页名单保持一致）。
 3. GitHub Star：前端拉组织全部仓库 star 求和（分页 + `type=source` 排除 fork），支持 `data-star-adjust` 手动偏移；失败显示偏移值兜底。
-4. `[data-parallax]`：预留视差钩子（当前未用大图）。
+4. `[data-parallax]`：内容视差。属性值 = 幅度（px），正数逆着滚动多走一段（显得更近），负数顺着滚动走（显得更远）；每个元素以自身为 trigger，`start: top bottom` / `end: bottom top`，`scrub: 0.6`。当前幅度：`.lede` `-18`、`.about-side` `48`、`.stat-figure` `30`（两个统计各一）、`.ticker` `26`、`.proj-grid` `50`、`.big-cta` `44`、`.contact-note` `20`。与 `[data-reveal]` 的 `yPercent` 入场互不冲突（GSAP 把 `y` / `yPercent` 分开合成）。
+
+纸张三层的视差由 `Base.astro` 的脚本驱动（不依赖 GSAP），因此 `/members`、`/join`、`/support`、`/biubox` 这些子页面同样有效；内容视差目前只在首页（子页面没有 GSAP）。
 
 全部受 `prefers-reduced-motion` 保护；无 JS 时内容保持可见（隐藏态由 JS 动态写入，而非 CSS 固定隐藏）。
 
@@ -191,13 +199,15 @@ upchis_WEB/
 | 合作邮箱 | `src/consts.ts` 的 `EMAIL`（联系区与加入页共用；原先写在 `Contact.astro` 顶部） |
 | 团队人数 | `About.astro` 中 `data-count-to`（现为 2，需与 `pages/members.astro` 的 `members` 条数一致） |
 | 页脚 GitHub 外链 | `Footer.astro` 中 `.foot-github` 的 `href`（现为 https://github.com/UPCHIS，新窗口打开） |
+| 视差强弱（纸张三层） | `Base.astro` 页尾脚本的 `LAYERS` 数组 `speed`（越大移动越多，0 = 不动） |
+| 视差强弱（内容元素） | 元素上的 `data-parallax="幅度px"`（正数更近、负数更远；见 `About/Projects/Contact.astro`） |
 | GitHub Star 偏移 | `About.astro` 中 `data-star-adjust`（现为 22） |
 | 能力词条 | `About.astro` 顶部 `caps` 数组 |
 | 项目卡片（名称 / 网址 / 介绍 / 标签） | `Projects.astro` 顶部 `projects` 数组（追加一项即多一张卡） |
 | BiuBox 卡片跳转目标 | `Projects.astro` 中 `projects[0].url`（现为站内 `/biubox`，不再是外链） |
 | 赞赏码图片 | `public/zanshang.jpg`（替换同名文件即可，`support.astro` 里的 `width/height` 属性同步更新） |
 | 公告页文案 / 蓝色小字 | `pages/biubox.astro`（大字与链接文字直接写在标签里） |
-| 成员名单（姓名 / 分工 / 简介 / 头像） | `pages/members.astro` 顶部 `members` 数组（追加一项即多一位；`photo` 留空则不渲染头像） |
+| 成员名单（姓名 / 分工 / 简介 / 头像 / 个人网站） | `pages/members.astro` 顶部 `members` 数组（追加一项即多一位；`photo` 留空则不渲染头像，`website` 留空则不渲染那行蓝色「His website」） |
 | 加入我们文案（招募说明 / 大标题） | `pages/join.astro` 的 `.big-cta` 与 `.contact-note`；成员页末行文案在 `pages/members.astro` |
 | slogan / 区块文案 | 各组件 `.zh/.en` 文本 |
 | 全站配色 | `global.css` `:root` |
