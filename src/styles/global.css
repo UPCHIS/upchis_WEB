@@ -81,17 +81,37 @@ body {
   min-height: 100svh;
 }
 
-/* 纸纤维噪点层：随滚动轻微上移，形成纸张移动的视差感 */
+/* ---------- 纸张视差层 ----------
+   三层背景，深度不同、随滚动位移速度不同（速度值在 Base.astro 的脚本里调）：
+     .paper-glow   最深：缓慢滑动的暖光，制造纸面受光的纵深
+     .kraft-fiber  中层：粗纤维（低频 turbulence，颗粒更大）
+     .kraft-grain  最近：细颗粒（高频 turbulence，移动最多）
+   都是 fixed + pointer-events:none，只用 transform 位移（走合成层，不触发重排），
+   上下各留 40vh 出血；脚本对均匀噪点层用取模回绕，位移永不超出出血范围。 */
+.paper-glow,
+.kraft-fiber,
 .kraft-grain {
   position: fixed;
-  inset: -40vh 0 0;
-  height: calc(100svh + 40vh);
+  inset: -40vh 0;
   pointer-events: none;
   z-index: 0;
+  will-change: transform;
+}
+
+.paper-glow {
+  background: radial-gradient(58% 42% at 50% 12%, rgba(255, 249, 230, 0.5), transparent 72%);
+}
+
+.kraft-fiber {
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.12' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='520' height='520' filter='url(%23f)' opacity='0.9'/%3E%3C/svg%3E");
+  background-size: 520px 520px;
+}
+
+.kraft-grain {
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
   background-size: 240px 240px;
-  will-change: transform;
 }
 
 /* 主要内容垫在噪点层之上 */

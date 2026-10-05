@@ -157,13 +157,16 @@ import Footer from "../components/Footer.astro";
         });
       }
 
-      // 视差层：滚动时轻微位移，克制、不喧宾夺主
+      // 4) 视差：每个 [data-parallax] 元素以自身为 trigger，按属性值（px 幅度）在滚动中位移。
+      //    正数 = 逆着滚动多走一段（显得更近），负数 = 顺着滚动走（显得更远）；
+      //    与 [data-reveal] 的 yPercent 入场互不冲突（GSAP 把 y / yPercent 分开合成）。
       gsap.utils.toArray("[data-parallax]").forEach((el) => {
+        const amp = parseFloat(el.dataset.parallax) || 40;
         gsap.fromTo(
           el,
-          { y: 40 },
+          { y: amp },
           {
-            y: -40,
+            y: -amp,
             ease: "none",
             scrollTrigger: {
               trigger: el,

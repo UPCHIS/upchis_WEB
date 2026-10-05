@@ -258,17 +258,14 @@
     brandTextEl.style.opacity = "0";
     buildIntro(); // 同步隐藏首屏大字，等字体就绪后揭开
 
-    // 牛皮纸噪点层随滚动轻微移动（视差；reduce-motion 时不跑此分支）
-    const grain = document.querySelector(".kraft-grain");
-
+    // 纸张视差层（.paper-glow / .kraft-fiber / .kraft-grain）改由 Base.astro 的脚本统一驱动，
+    // 这里只负责字标 morph 的逐帧渲染
     let raf = 0;
     const onScroll = () => {
       if (!raf) {
         raf = requestAnimationFrame(() => {
           raf = 0;
-          const y = window.scrollY;
-          render(y);
-          if (grain) grain.style.transform = `translate3d(0, ${(-y * 0.12).toFixed(1)}px, 0)`;
+          render(window.scrollY);
         });
       }
     };

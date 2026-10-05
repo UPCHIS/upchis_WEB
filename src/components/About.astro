@@ -27,7 +27,8 @@ const caps = [
     </div>
 
     <div class="about-grid" data-reveal>
-      <p class="lede">
+      <!-- 视差：左栏顺滚动走（显得更远），右栏逆滚动走（显得更近），形成两栏纵深 -->
+      <p class="lede" data-parallax="-18">
         <span class="zh">
           我们想为新时代创造，也想和认真做事的人，一起把这句话变成看得见的作品。
           从影像到网站与交互、再到 AI 技术开发，每一件作品，都从真实的判断开始。
@@ -38,7 +39,7 @@ const caps = [
           AI engineering, every piece starts with an honest judgment.
         </span>
       </p>
-      <div class="about-side">
+      <div class="about-side" data-parallax="48">
         <p class="zh">
           UPCHIS 由一群年轻的创作者组成，影像、网站与 AI 都在同一个屋檐下。
           小团队、快节奏、多媒介，是我们习惯的工作方式：从一支品牌片到一次 AI 内容实验，
@@ -63,7 +64,7 @@ const caps = [
     <!-- 两个统计并排：GitHub Star 总数 · 核心团队 2 人 -->
     <div class="stats-row" data-reveal>
       <div class="stat">
-        <span class="stat-figure">
+        <span class="stat-figure" data-parallax="30">
           <span class="stat-num" data-github-stars data-star-adjust="22">0</span>
         </span>
         <span class="stat-caption">
@@ -73,7 +74,7 @@ const caps = [
       </div>
 
       <div class="stat">
-        <span class="stat-figure">
+        <span class="stat-figure" data-parallax="30">
           <span class="stat-num" data-count-to="2">0</span>
           <span class="stat-unit" aria-hidden="true">人</span>
         </span>
@@ -84,7 +85,7 @@ const caps = [
       </div>
     </div>
 
-    <div class="ticker" id="services" data-reveal>
+    <div class="ticker" id="services" data-reveal data-parallax="26">
       {
         caps.map((c) => (
           <span class="ticker-item">

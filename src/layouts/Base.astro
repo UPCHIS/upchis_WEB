@@ -33,7 +33,57 @@ const {
     <title>{title}</title>
   </head>
   <body>
+    <!-- 纸张视差层：三层不同深度的背景，随滚动以不同速度位移（速度见页尾脚本） -->
+    <div class="paper-glow" aria-hidden="true"></div>
+    <div class="kraft-fiber" aria-hidden="true"></div>
     <div class="kraft-grain" aria-hidden="true"></div>
     <slot />
+
+    <script>
+      // 纸张视差（所有页面通用，零依赖）：三层背景按不同速度随滚动上移。
+      // 想加强 / 减弱效果，只改这里的 speed（0 = 完全不动，越大移动越多）。
+      //   · tiled: true  = 均匀噪点层，位移用「取模回绕」限制在预留出血内；
+      //     回绕时整层平移，均匀噪点看不出接缝，因此可以给很大的速度。
+      //   · tiled: false = 有明确形态的图层（光晕），直接限幅，不越过出血。
+      const LAYERS = [
+        { sel: ".paper-glow", speed: 0.06 },
+        { sel: ".kraft-fiber", speed: 0.14, tiled: true },
+        { sel: ".kraft-grain", speed: 0.3, tiled: true },
+      ];
+
+      const items = LAYERS.map((cfg) => {
+        const el = document.querySelector(cfg.sel);
+        return el ? { ...cfg, el } : null;
+      }).filter(Boolean);
+
+      if (items.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        let raf = 0;
+        let bleed = 0;
+
+        const measure = () => {
+          // 出血 = (层高 - 视口高) / 2，与 CSS 的 inset: -40vh 0 对应
+          bleed = Math.max(0, (items[0].el.getBoundingClientRect().height - window.innerHeight) / 2);
+        };
+
+        const render = () => {
+          raf = 0;
+          const y = window.scrollY;
+          for (const it of items) {
+            const travel = y * it.speed;
+            const off = it.tiled && bleed > 0 ? travel % bleed : Math.min(travel, bleed);
+            it.el.style.transform = `translate3d(0, ${(-off).toFixed(1)}px, 0)`;
+          }
+        };
+
+        const onScroll = () => {
+          if (!raf) raf = requestAnimationFrame(render);
+        };
+
+        measure();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", measure, { passive: true });
+        render();
+      }
+    </script>
   </body>
 </html>
