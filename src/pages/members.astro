@@ -14,9 +14,10 @@ type Member = {
   roleEn: string; // 分工英文（小字旁注）
   bio: string; // 一句话介绍
   photo?: string; // 可选头像：放到 public/members/ 下，填 "/members/xxx.jpg"；留空则不渲染
+  website?: string; // 可选个人网站：填完整地址（含 https://）即渲染一行蓝色「His website」；留空则不渲染
 };
 
-// TODO: 把下面 3 条换成真实成员（当前为占位内容，页面上会原样显示「待填写」）。
+// 名单由下面的数组驱动：追加一项即多一位成员，加入行的序号会自动跟随。
 const members: Member[] = [
   {
     name: "欧乂.oy",
@@ -25,6 +26,7 @@ const members: Member[] = [
     roleEn: "Founder",
     bio: "工作室的成立者",
     photo: "",
+    website: "https://aystba.upchis.work",
   },
   {
     name: "小源我吃",
@@ -33,6 +35,7 @@ const members: Member[] = [
     roleEn: "Co-creator",
     bio: "biubox的项目创建者",
     photo: "",
+    website: "", // 未提供个人网站：留空即不渲染这行蓝字
   },
 ];
 ---
@@ -52,7 +55,7 @@ const members: Member[] = [
         </p>
         <h1 class="display">做这些事的人</h1>
         <p class="members-lede">
-          UPCHIS 是一个小团队：影像、网站与交互、AI 开发，都在这几个人手里完成。
+          UPCHIS 是一个小团队，影像、网站与交互、AI 开发，都在这几个人手里完成。
         </p>
       </div>
 
@@ -85,6 +88,16 @@ const members: Member[] = [
                   <span class="member-role-en">{m.roleEn}</span>
                 </p>
                 <p class="member-bio">{m.bio}</p>
+                {m.website ? (
+                  <a
+                    class="member-site"
+                    href={m.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    His website
+                  </a>
+                ) : null}
               </div>
             </li>
           ))

@@ -1541,6 +1541,25 @@ html[data-lang="en"] .mq-track--en {
   max-width: 52ch;
 }
 
+/* 成员个人网站：极简蓝字（无箭头、无默认下划线，hover 才加深并出下划线）。
+   沿用 --link（与公告页那条蓝字同一色），是全站仅有的两处蓝色之一。 */
+.member-site {
+  justify-self: start;
+  margin-top: 0.15rem;
+  font-family: var(--font-latin), var(--font-zh);
+  font-size: var(--fs-note); /* 附加文字 14px */
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--link);
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.member-site:hover {
+  color: var(--link-strong);
+  border-bottom-color: currentColor;
+}
+
 /* 名单末行「加入我们」：与成员行完全同构，整行是链接；
    hover 沿用能力清单的右移 + 箭头前推，作为可点反馈 */
 .member-item--join {
